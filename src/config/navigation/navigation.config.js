@@ -1,4 +1,4 @@
-import { LayoutDashboard, Palette } from 'lucide-react';
+import { Building2, Bus, LayoutDashboard, Palette, Route, Users } from 'lucide-react';
 // Icons for the modules that are commented out below. Add them back to the import above when you re-enable a module:
 // BadgePercent, Bell, Building2, CalendarCheck, CalendarClock, CalendarOff, Bus, CreditCard,
 // GalleryHorizontal, MapPinned, Route, Ticket, Users
@@ -19,6 +19,41 @@ export const navigation = [
     id: 'overview',
     label: 'Overview',
     items: [{ id: 'dashboard', label: 'Dashboard', path: '/dashboard', icon: LayoutDashboard }],
+  },
+
+  {
+    id: 'operations',
+    label: 'Operations',
+    items: [
+      {
+        id: 'users',
+        label: 'User Management',
+        path: '/users',
+        icon: Users,
+        description: 'Riders and their accounts.',
+      },
+      {
+        id: 'routes',
+        label: 'Route Management',
+        path: '/routes',
+        icon: Route,
+        description: 'Shuttle routes and stops.',
+      },
+      {
+        id: 'vehicles',
+        label: 'Vehicle & Driver',
+        path: '/vehicles',
+        icon: Bus,
+        description: 'Vehicles and the drivers who run them.',
+      },
+      {
+        id: 'corporate',
+        label: 'Corporate',
+        path: '/corporate',
+        icon: Building2,
+        description: 'Corporate offices and their employees.',
+      },
+    ],
   },
 
   // {
@@ -174,4 +209,14 @@ export const flatNavItems = [...navigation, ...footerNavigation].flatMap((group)
 
 export const placeholderModules = flatNavItems.filter((item) => item.placeholder);
 
-export const findNavItem = (pathname) => flatNavItems.find((item) => item.path === pathname);
+export const findNavItem = (pathname) =>
+  flatNavItems.find((item) => item.path === pathname) ??
+  (pathname.startsWith('/users/')
+    ? flatNavItems.find((item) => item.id === 'users')
+    : pathname.startsWith('/routes/')
+      ? flatNavItems.find((item) => item.id === 'routes')
+      : pathname.startsWith('/vehicles/') || pathname.startsWith('/drivers/')
+        ? flatNavItems.find((item) => item.id === 'vehicles')
+        : pathname.startsWith('/corporate/')
+          ? flatNavItems.find((item) => item.id === 'corporate')
+          : undefined);

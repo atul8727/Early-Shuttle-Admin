@@ -13,4 +13,42 @@ export const API_ENDPOINTS = {
   dashboard: {
     analytics: '/admin/dashboard/analytics',
   },
+  users: {
+    list: '/admin/user',
+    detail: (userId) => `/admin/user/${userId}`,
+    export: '/admin/user/export',
+  },
+  routes: {
+    list: '/admin/route',
+    metadata: '/admin/route/metadata',
+    detail: (routeId) => `/admin/route/${routeId}`,
+    export: '/admin/route/export',
+  },
+  vehicles: {
+    list: '/admin/vehicle',
+    detail: (vehicleId) => `/admin/vehicle/${vehicleId}`,
+    export: '/admin/vehicle/export',
+  },
+  drivers: {
+    list: '/admin/driver',
+    detail: (driverId) => `/admin/driver/${driverId}`,
+    export: '/admin/driver/export',
+  },
+  corporate: {
+    organizations: '/admin/organization',
+    organizationDetail: (organizationId) => `/admin/organization/${organizationId}`,
+    organizationsExport: '/admin/organization/export',
+    organizationEmployees: (organizationId) => `/admin/organization/${organizationId}/employees`,
+    employeesExport: (organizationId) => `/admin/organization/${organizationId}/employees/export`,
+    employees: '/admin/organization/employee',
+    employeeDetail: (employeeId) => `/admin/organization/employee/${employeeId}`,
+    employeeBulkOnboard: '/admin/organization/employee/bulk-onboard',
+    employeeAssignRoute: '/admin/organization/employee/assign-route',
+    employeeAssignPass: '/admin/organization/employee/assign-pass',
+    employeeBulkAssignRoute: '/admin/organization/employee/assign-route/bulk',
+    employeeBulkAssignPass: '/admin/organization/employee/assign-pass/bulk',
+  },
+  passes: {
+    list: '/admin/pass',
+  },
 };

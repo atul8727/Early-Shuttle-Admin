@@ -18,3 +18,31 @@ export function formatPercent(part, total) {
   const pct = (Number(part) / Number(total)) * 100;
   return `${pct >= 10 || Number.isInteger(pct) ? pct.toFixed(pct % 1 === 0 ? 0 : 1) : pct.toFixed(1)}%`;
 }
+
+/** Auto-prepends +91 when a 10-digit Indian mobile number is entered or pasted. */
+export function formatIndianPhoneInput(rawValue) {
+  const cleaned = String(rawValue ?? '').replace(/[^\d+]/g, '');
+  if (!cleaned) return '';
+  if (cleaned.startsWith('+')) {
+    const digits = cleaned.slice(1).replace(/\D/g, '');
+    return `+${digits.slice(0, 12)}`;
+  }
+  const digits = cleaned.replace(/\D/g, '');
+  if (digits.length === 10 && !digits.startsWith('0')) {
+    return `+91${digits}`;
+  }
+  if (digits.length === 12 && digits.startsWith('91')) {
+    return `+${digits}`;
+  }
+  return digits.slice(0, 11);
+}
+
+/** Triggers a browser file download for a Blob response. */
+export function downloadBlob(blob, filename) {
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement('a');
+  link.href = url;
+  link.download = filename;
+  link.click();
+  URL.revokeObjectURL(url);
+}

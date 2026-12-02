@@ -20,8 +20,9 @@ function buildUrl(path, query) {
   return qs ? `${url}?${qs}` : url;
 }
 
-async function parseBody(response) {
+async function parseBody(response, responseType) {
   if (response.status === 204) return null;
+  if (responseType === 'blob') return response.blob();
   const contentType = response.headers.get('content-type') ?? '';
   if (contentType.includes('application/json')) {
     try {
@@ -55,6 +56,7 @@ async function request(path, options = {}) {
     handle401 = auth,
     signal,
     headers = {},
+    responseType,
   } = options;
 
   const requestHeaders = { Accept: 'application/json', ...headers };
@@ -86,7 +88,7 @@ async function request(path, options = {}) {
     throw new ApiError('Could not reach the server. Check your connection and try again.');
   }
 
-  const payload = await parseBody(response);
+  const payload = await parseBody(response, response.ok ? responseType : undefined);
 
   if (!response.ok) {
     const error = buildApiError(response.status, payload);
