@@ -1,6 +1,6 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
 import { cn } from '@/lib/utils';
-import { STORAGE_KEYS } from '@/constants/storageKeys';
+import { STORAGE_KEYS } from '@/config/app/storageKeys';
 import { storage } from '@/services/storage/storage';
 
 const ThemeContext = createContext(null);

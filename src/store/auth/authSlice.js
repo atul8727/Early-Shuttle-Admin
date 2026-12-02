@@ -1,5 +1,5 @@
 import { createAsyncThunk, createSlice } from '@reduxjs/toolkit';
-import { authService } from '@/features/auth/services/auth.service';
+import { authService } from '@/services/auth/auth.service';
 import { ApiError, getErrorMessage } from '@/services/api/apiError';
 import { tokenService } from '@/services/api/tokenService';
 

@@ -1,5 +1,5 @@
 import { useCallback, useState } from 'react';
-import { authService } from '@/features/auth/services/auth.service';
+import { authService } from '@/services/auth/auth.service';
 import { getErrorMessage } from '@/services/api/apiError';
 
 /**

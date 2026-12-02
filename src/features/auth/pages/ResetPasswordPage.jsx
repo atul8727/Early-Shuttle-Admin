@@ -8,9 +8,9 @@ import { FormField } from '@/components/forms/FormField';
 import { PasswordInput } from '@/components/forms/PasswordInput';
 import { Button } from '@/components/ui/Button';
 import { Input } from '@/components/ui/Input';
-import { usePasswordReset } from '@/features/auth/hooks/usePasswordReset';
-import { resetPasswordSchema } from '@/features/auth/utils/auth.schemas';
-import { useCountdown } from '@/hooks/useCountdown';
+import { usePasswordReset } from '@/hooks/auth/usePasswordReset';
+import { resetPasswordSchema } from '@/utils/auth/auth.schemas';
+import { useCountdown } from '@/hooks/common/useCountdown';
 
 const RESEND_SECONDS = 120;
 

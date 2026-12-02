@@ -1,6 +1,7 @@
 /**
  * Backend routes, relative to VITE_API_BASE_URL.
- * Only authentication routes are wired up so far. Module routes are added with each module.
+ * Every backend route lives here, grouped by module. A module's service file imports from this object.
+ * Wired so far: auth, dashboard.
  */
 export const API_ENDPOINTS = {
   auth: {

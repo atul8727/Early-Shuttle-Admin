@@ -1,6 +1,6 @@
 import { Suspense, useCallback, useState } from 'react';
 import { Outlet } from 'react-router';
-import { STORAGE_KEYS } from '@/constants/storageKeys';
+import { STORAGE_KEYS } from '@/config/app/storageKeys';
 import { storage } from '@/services/storage/storage';
 import { LoadingState } from '@/components/feedback/LoadingState';
 import { Sidebar } from './components/Sidebar';

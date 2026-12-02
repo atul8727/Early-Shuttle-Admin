@@ -2,7 +2,7 @@ import { createBrowserRouter, Navigate, RouterProvider } from 'react-router';
 import AppLayout from '@/layouts/AppLayout';
 import AuthLayout from '@/layouts/AuthLayout';
 import DashboardLayout from '@/layouts/DashboardLayout';
-import { placeholderModules } from '@/layouts/config/navigation.config';
+import { placeholderModules } from '@/config/navigation/navigation.config';
 import RouteErrorPage from '@/features/errors/pages/RouteErrorPage';
 import ProtectedRoute from './ProtectedRoute';
 import PublicRoute from './PublicRoute';
@@ -40,7 +40,7 @@ const router = createBrowserRouter([
         ],
       },
 
-      // Signed-in pages. Add a real module by replacing its placeholder entry in navigation.config.js
+      // Signed-in pages. Add a real module by replacing its placeholder entry in config/navigation/navigation.config.js
       // and adding a route here.
       {
         element: <ProtectedRoute />,

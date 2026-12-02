@@ -7,8 +7,8 @@ import { Alert } from '@/components/feedback/Alert';
 import { FormField } from '@/components/forms/FormField';
 import { Button } from '@/components/ui/Button';
 import { Input } from '@/components/ui/Input';
-import { usePasswordReset } from '@/features/auth/hooks/usePasswordReset';
-import { forgotPasswordSchema } from '@/features/auth/utils/auth.schemas';
+import { usePasswordReset } from '@/hooks/auth/usePasswordReset';
+import { forgotPasswordSchema } from '@/utils/auth/auth.schemas';
 
 export default function ForgotPasswordPage() {
   const navigate = useNavigate();

@@ -4,7 +4,7 @@ import { PageContainer } from '@/components/common/PageContainer';
 import { PageHeader } from '@/components/common/PageHeader';
 import { EmptyState } from '@/components/feedback/EmptyState';
 import { Card } from '@/components/ui/Card';
-import { findNavItem } from '@/layouts/config/navigation.config';
+import { findNavItem } from '@/config/navigation/navigation.config';
 
 /** Local stand-in for every module that is not built yet. It makes no API calls and shows no data. */
 export default function ModulePlaceholderPage() {

@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
-import { dashboardService } from '@/features/dashboard/services/dashboard.service';
-import { normalizeAnalytics } from '@/features/dashboard/services/dashboard.mapper';
+import { dashboardService } from '@/services/dashboard/dashboard.service';
+import { normalizeAnalytics } from '@/services/dashboard/dashboard.mapper';
 import { getErrorMessage } from '@/services/api/apiError';
 
 /**

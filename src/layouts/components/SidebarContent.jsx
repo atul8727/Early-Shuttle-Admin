@@ -1,5 +1,5 @@
 import { Link } from 'react-router';
-import { footerNavigation, navigation } from '@/layouts/config/navigation.config';
+import { footerNavigation, navigation } from '@/config/navigation/navigation.config';
 import { SidebarGroup } from './SidebarGroup';
 import { Logo } from '@/components/common/Logo';
 import { cn } from '@/lib/utils';

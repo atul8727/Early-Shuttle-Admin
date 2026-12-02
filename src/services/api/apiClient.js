@@ -1,4 +1,4 @@
-import { env } from '@/app/config/env.config';
+import { env } from '@/config/app/env.config';
 import { ApiError, buildApiError } from './apiError';
 import { tokenService } from './tokenService';
 

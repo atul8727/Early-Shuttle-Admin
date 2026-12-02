@@ -1,7 +1,7 @@
 import { useCallback } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
-import { loggedOut } from '@/features/auth/slices/authSlice';
-import { selectCurrentUser, selectIsAuthenticated } from '@/features/auth/slices/authSelectors';
+import { loggedOut } from '@/store/auth/authSlice';
+import { selectCurrentUser, selectIsAuthenticated } from '@/store/auth/authSelectors';
 
 export function useAuth() {
   const dispatch = useDispatch();

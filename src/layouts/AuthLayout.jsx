@@ -3,7 +3,7 @@ import { Outlet } from 'react-router';
 import { LoadingState } from '@/components/feedback/LoadingState';
 import { Logo } from '@/components/common/Logo';
 import { ThemeToggle } from '@/components/common/ThemeToggle';
-import { appConfig } from '@/app/config/app.config';
+import { appConfig } from '@/config/app/app.config';
 
 /** Dashed route line with stops: the one brand moment on the sign-in screens. */
 function RouteLine() {

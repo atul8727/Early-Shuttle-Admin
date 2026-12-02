@@ -1,5 +1,5 @@
-import { env } from '@/app/config/env.config';
-import { STORAGE_KEYS } from '@/constants/storageKeys';
+import { env } from '@/config/app/env.config';
+import { STORAGE_KEYS } from '@/config/app/storageKeys';
 
 /**
  * Access token handling.
