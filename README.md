@@ -11,7 +11,7 @@ This is the new frontend foundation. It is a separate project from the existing 
 - Brand design system (colors from the logo, light and dark theme, saved choice, no flash on load)
 - Reusable UI kit and app shell (sidebar, navbar, mobile drawer, breadcrumbs, profile menu)
 - Authentication, fully wired to the existing backend: sign in, current admin profile, protected and public routes, sign out, 401 handling, forgot password, reset password
-- A dashboard with **sample data** (clearly labelled on screen)
+- A dashboard wired to the live API (`GET /admin/dashboard/analytics`). No sample or local data.
 - Placeholder pages for every other module. They make **no API calls**.
 
 ## Requirements
@@ -68,26 +68,37 @@ How it behaves:
 
 ## Folder structure
 
+One rule: **a module's code is split by type, and each type has one folder named after the module.**
+`features/<module>` holds only UI (components + pages). Everything else lives in the shared type folders.
+
 ```
 src/
-├── app/                 store, providers (Redux, theme, toasts), env + app config, bootstrap
-├── components/
-│   ├── ui/              Button, Input, Select, Dialog, Sheet, Popover, DropdownMenu, Tabs, ...
-│   ├── forms/           FormField, PasswordInput, SearchInput
-│   ├── data-display/    DataTable, Table, Pagination, TableToolbar, FilterDropdown, StatCard, StatusBadge
-│   ├── feedback/        Alert, EmptyState, ErrorState, LoadingState, Skeleton, Spinner, ConfirmationDialog
-│   └── common/          Logo, PageHeader, PageContainer, Breadcrumbs, ThemeToggle
-├── layouts/             AppLayout, AuthLayout, DashboardLayout, sidebar/navbar parts, navigation.config.js
-├── features/
-│   ├── auth/            pages, slice, service, hooks, validation
-│   ├── dashboard/       page, chart card, sample data
-│   ├── modules/         placeholder page
-│   └── errors/          404, unauthorized, route error
-├── routes/              AppRouter, ProtectedRoute, PublicRoute, routeConfig
-├── services/api/        apiClient (fetch wrapper), apiEndpoints, apiError, tokenService
-├── services/storage/    safe localStorage wrapper
-└── hooks/  constants/  lib/  styles/
+├── app/                   providers (Redux, theme, toasts) and bootstrap
+├── components/            shared, reusable UI (ui, forms, data-display, feedback, common)
+├── layouts/               AppLayout, AuthLayout, DashboardLayout, sidebar/navbar parts
+├── routes/                AppRouter, ProtectedRoute, PublicRoute, routeConfig (ROUTES + lazy pages)
+├── features/<module>/     UI ONLY
+│   ├── components/        components used by this module only
+│   └── pages/             route pages of this module
+├── services/
+│   ├── api/               apiClient, apiEndpoints (ALL routes), apiError, tokenService  (shared)
+│   ├── storage/           safe localStorage wrapper                                    (shared)
+│   └── <module>/          <module>.service.js (+ <module>.mapper.js if needed)
+├── hooks/
+│   ├── common/            hooks used by many modules
+│   └── <module>/          use<Something>.js
+├── config/
+│   ├── app/               env.config, app.config, storageKeys
+│   ├── navigation/        navigation.config (sidebar, breadcrumbs, placeholder routes)
+│   └── <module>/          tabs, status lists, options, constants for the module
+├── store/                 Redux store + rootReducer
+│   └── <module>/          slice + selectors (only if the module needs global state)
+├── utils/<module>/        schemas (zod), small helpers for the module
+├── lib/                   format.js, utils.js (cn)
+└── styles/                index.css, theme.css, utilities.css
 ```
+
+Current modules: `auth`, `dashboard`, `ui-kit`, `errors`, `modules` (placeholder page).
 
 ## Design rules
 
@@ -101,35 +112,57 @@ All colors live in `src/styles/theme.css` as CSS variables (`--primary`, `--acce
 
 ## Calling the API
 
-Never call `fetch` inside a component. Add the route to `services/api/apiEndpoints.js`, write a small service in the feature's `services/` folder, and use `apiClient`:
+Never call `fetch` inside a component. The flow is always: **endpoint, service, (mapper), hook, page.**
+
+1. `services/api/apiEndpoints.js`: add the route.
+2. `services/<module>/<module>.service.js`: one function per API call, using `apiClient`.
+3. `services/<module>/<module>.mapper.js` (optional): turn snake_case API data into the shape the UI uses.
+4. `hooks/<module>/use<Something>.js`: loading, error, data, refresh.
+5. `features/<module>/pages/<Something>Page.jsx`: only renders. No fetch, no mock data.
 
 ```js
+// services/userManagement/userManagement.service.js
 import { apiClient } from '@/services/api/apiClient';
+import { API_ENDPOINTS } from '@/services/api/apiEndpoints';
 
-export const userService = {
-  list: (query, options) => apiClient.get('/admin/user', { query, ...options }), // ?page=1&limit=10
+export const userManagementService = {
+  list: (query, options) => apiClient.get(API_ENDPOINTS.users.list, { query, ...options }),
 };
 ```
 
 `apiClient` attaches the token, parses JSON, supports cancellation (`signal`), times out, ends the session on 401 and throws an `ApiError` with `message`, `status`, `errorCode` and `details`. Use `getErrorMessage(error)` to show it.
 
-## Adding a module
+## Adding a module (example: User Management)
 
-1. The module already exists in `layouts/config/navigation.config.js` with `placeholder: true`.
-2. Build its pages under `src/features/<module>/`.
-3. In `routes/AppRouter.jsx`, add the real route and remove `placeholder: true` from that item.
+Create these and nothing else. The folder name is the module name, camelCase in code folders:
+
+```
+features/userManagement/components/     (module-only components)
+features/userManagement/pages/UserManagementPage.jsx
+services/userManagement/userManagement.service.js
+hooks/userManagement/useUsers.js
+config/userManagement/userManagement.config.js     (status options, table columns, etc.)
+utils/userManagement/userManagement.schemas.js     (only if there is a form)
+store/userManagement/                              (only if global state is needed)
+```
+
+Then wire it up:
+
+1. `services/api/apiEndpoints.js`: add `users: { list: '/admin/user' }`.
+2. `config/navigation/navigation.config.js`: enable the module's entry and remove `placeholder: true`.
+3. `routes/routeConfig.js`: add the lazy page. `routes/AppRouter.jsx`: add its route.
 
 The sidebar, breadcrumbs and navbar need no change.
 
 ## Not built yet (on purpose)
 
-- Business module pages and APIs (only authentication is real)
+- Business module pages and APIs (only authentication and the dashboard are real)
 - Profile settings page, notifications list and global search (the UI shells are in place)
 - MultiSelect, DatePicker, DateRangePicker and ContextMenu components. They need extra packages, so they will be added when the first module needs them.
 - Recharts. The dashboard uses a small dependency-free bar chart so the frame can be swapped later.
 
 ## To confirm with the backend team
 
-- Shape of the `/admin/auth/me` profile. The UI reads `name`, `full_name`, `first_name`/`last_name` and `email`. Adjust `features/auth/utils/userDisplay.js` once confirmed.
+- Shape of the `/admin/auth/me` profile. The UI reads `name`, `full_name`, `first_name`/`last_name` and `email`. Adjust `utils/auth/userDisplay.js` once confirmed.
 - Whether UAT allows browser requests from `http://localhost:5173` with credentials. The old panel did this, so it should.
 - List defaults. The old code used `?page=15&limit=10` in one place, which looks like a mistake.

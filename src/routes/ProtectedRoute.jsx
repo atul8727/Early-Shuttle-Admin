@@ -2,8 +2,8 @@ import { Navigate, Outlet, useLocation } from 'react-router';
 import { useDispatch, useSelector } from 'react-redux';
 import { ErrorState } from '@/components/feedback/ErrorState';
 import { LoadingState } from '@/components/feedback/LoadingState';
-import { fetchProfile } from '@/features/auth/slices/authSlice';
-import { selectAuthStatus, selectBootError } from '@/features/auth/slices/authSelectors';
+import { fetchProfile } from '@/store/auth/authSlice';
+import { selectAuthStatus, selectBootError } from '@/store/auth/authSelectors';
 
 /** Only lets signed-in admins through. Everyone else goes to /login and comes back afterwards. */
 export default function ProtectedRoute() {

@@ -1,6 +1,6 @@
 import { toast } from 'sonner';
-import { store } from '@/app/store';
-import { fetchProfile, sessionExpired } from '@/features/auth/slices/authSlice';
+import { store } from '@/store/index';
+import { fetchProfile, sessionExpired } from '@/store/auth/authSlice';
 import { setUnauthorizedHandler } from '@/services/api/apiClient';
 import { tokenService } from '@/services/api/tokenService';
 

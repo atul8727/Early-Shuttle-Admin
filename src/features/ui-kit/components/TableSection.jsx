@@ -7,7 +7,7 @@ import { StatusBadge } from '@/components/data-display/StatusBadge';
 import { TableToolbar } from '@/components/data-display/TableToolbar';
 import { EmptyState } from '@/components/feedback/EmptyState';
 import { Button } from '@/components/ui/Button';
-import { sampleRows, statusOptions } from './sampleData';
+import { sampleRows, statusOptions } from '@/config/ui-kit/sampleData';
 
 const PAGE_SIZE = 4;
 const columns = [

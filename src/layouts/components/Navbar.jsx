@@ -3,7 +3,7 @@ import { useLocation } from 'react-router';
 import { Breadcrumbs } from '@/components/common/Breadcrumbs';
 import { ThemeToggle } from '@/components/common/ThemeToggle';
 import { IconButton } from '@/components/ui/IconButton';
-import { findNavItem } from '@/layouts/config/navigation.config';
+import { findNavItem } from '@/config/navigation/navigation.config';
 import { UserProfileMenu } from './UserProfileMenu';
 
 function useBreadcrumbItems() {

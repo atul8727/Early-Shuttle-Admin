@@ -17,9 +17,9 @@ import { BookingOverview } from '@/features/dashboard/components/BookingOverview
 import { EarningsOverview } from '@/features/dashboard/components/EarningsOverview';
 import { PassOverview } from '@/features/dashboard/components/PassOverview';
 import { UserOverview } from '@/features/dashboard/components/UserOverview';
-import { DASHBOARD_TABS, DEFAULT_TAB, isDashboardTab } from '@/features/dashboard/config/dashboardTabs';
-import { useDashboardAnalytics } from '@/features/dashboard/hooks/useDashboardAnalytics';
-import { EMPTY_ANALYTICS } from '@/features/dashboard/services/dashboard.mapper';
+import { DASHBOARD_TABS, DEFAULT_TAB, isDashboardTab } from '@/config/dashboard/dashboardTabs';
+import { useDashboardAnalytics } from '@/hooks/dashboard/useDashboardAnalytics';
+import { EMPTY_ANALYTICS } from '@/services/dashboard/dashboard.mapper';
 import { cn } from '@/lib/utils';
 
 const PANELS = {

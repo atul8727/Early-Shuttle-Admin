@@ -10,8 +10,8 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from '@/components/ui/DropdownMenu';
-import { useAuth } from '@/features/auth/hooks/useAuth';
-import { getUserDisplay } from '@/features/auth/utils/userDisplay';
+import { useAuth } from '@/hooks/auth/useAuth';
+import { getUserDisplay } from '@/utils/auth/userDisplay';
 
 export function UserProfileMenu() {
   const { user, logout } = useAuth();

@@ -100,3 +100,59 @@
   background-size: 200% 100%;
   animation: es-shimmer 1.6s linear infinite;
 }
+
+/* Clean, highlighted Sonner toasts with normal text weight aligned with EarlyShuttle tokens. */
+body [data-sonner-toaster],
+body [data-sonner-toaster][data-sonner-theme='light'],
+body [data-sonner-toaster][data-sonner-theme='dark'] {
+  --normal-bg: var(--primary-soft);
+  --normal-bg-hover: var(--primary-soft);
+  --normal-border: var(--primary-edge);
+  --normal-border-hover: var(--primary-edge);
+  --normal-text: var(--primary-text);
+
+  --success-bg: color-mix(in oklab, var(--success) 15%, var(--card));
+  --success-border: color-mix(in oklab, var(--success) 45%, var(--border));
+  --success-text: var(--success);
+
+  --info-bg: color-mix(in oklab, var(--info) 14%, var(--card));
+  --info-border: color-mix(in oklab, var(--info) 45%, var(--border));
+  --info-text: var(--info);
+
+  --warning-bg: color-mix(in oklab, var(--warning) 15%, var(--card));
+  --warning-border: color-mix(in oklab, var(--warning) 45%, var(--border));
+  --warning-text: var(--warning);
+
+  --error-bg: color-mix(in oklab, var(--destructive) 14%, var(--card));
+  --error-border: color-mix(in oklab, var(--destructive) 45%, var(--border));
+  --error-text: var(--destructive);
+}
+
+body [data-sonner-toaster] [data-sonner-toast].es-toast {
+  border-width: 1px;
+  border-radius: var(--radius);
+  padding: 0.875rem 1rem;
+  box-shadow: 0 6px 18px -6px rgb(0 0 0 / 0.14);
+}
+
+body [data-sonner-toaster] [data-sonner-toast].es-toast [data-title],
+body [data-sonner-toaster] [data-sonner-toast] .es-toast-title {
+  font-weight: 500;
+  font-size: 0.875rem;
+  letter-spacing: normal;
+}
+
+body [data-sonner-toaster] [data-sonner-toast].es-toast [data-description],
+body [data-sonner-toaster] [data-sonner-toast] .es-toast-description {
+  font-weight: 400;
+  opacity: 0.9;
+}
+
+body [data-sonner-toaster] [data-sonner-toast].es-toast [data-close-button] {
+  border-width: 1px;
+  opacity: 0.85;
+}
+
+body [data-sonner-toaster] [data-sonner-toast].es-toast [data-close-button]:hover {
+  opacity: 1;
+}

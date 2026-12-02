@@ -8,13 +8,13 @@ import { FormField } from '@/components/forms/FormField';
 import { PasswordInput } from '@/components/forms/PasswordInput';
 import { Button } from '@/components/ui/Button';
 import { Input } from '@/components/ui/Input';
-import { login } from '@/features/auth/slices/authSlice';
+import { login } from '@/store/auth/authSlice';
 import {
   selectLoginError,
   selectLoginPending,
   selectSessionExpired,
-} from '@/features/auth/slices/authSelectors';
-import { loginSchema } from '@/features/auth/utils/auth.schemas';
+} from '@/store/auth/authSelectors';
+import { loginSchema } from '@/utils/auth/auth.schemas';
 
 export default function LoginPage() {
   const dispatch = useDispatch();
