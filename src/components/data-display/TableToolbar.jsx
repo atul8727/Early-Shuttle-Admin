@@ -1,0 +1,35 @@
+import { SearchInput } from '@/components/forms/SearchInput';
+import { cn } from '@/lib/utils';
+
+/** Search on the left, filters next to it, primary actions on the right. Every part is optional. */
+export function TableToolbar({
+  search,
+  onSearchChange,
+  searchPlaceholder = 'Search',
+  filters,
+  actions,
+  className,
+}) {
+  return (
+    <div
+      className={cn(
+        'flex flex-col gap-3 p-4 sm:flex-row sm:items-center sm:justify-between',
+        className,
+      )}
+    >
+      <div className="flex flex-1 flex-col gap-2 sm:flex-row sm:items-center">
+        {onSearchChange && (
+          <SearchInput
+            value={search ?? ''}
+            onChange={(event) => onSearchChange(event.target.value)}
+            onClear={() => onSearchChange('')}
+            placeholder={searchPlaceholder}
+            className="w-full sm:max-w-xs"
+          />
+        )}
+        {filters}
+      </div>
+      {actions && <div className="flex items-center gap-2">{actions}</div>}
+    </div>
+  );
+}

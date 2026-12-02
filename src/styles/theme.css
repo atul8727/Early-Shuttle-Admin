@@ -1,0 +1,116 @@
+/*
+ * Early Shuttle design tokens.
+ * Colors come from the logo: lime green (bus + tagline bar), orange (wing), near-black ink (wordmark).
+ * Design rules: flat surfaces, 1px borders, no shadows, no pop/scale effects.
+ * Interactions change background and border color only.
+ * Change a value here and the whole app follows (both themes). `.light` / `.dark` can also be put on
+ * any element to preview a theme inside the other one (used by the UI Kit page).
+ */
+:root,
+.light {
+  --background: #f4f7ee;
+  --foreground: #12201a;
+  --card: #ffffff;
+  --card-foreground: #12201a;
+  --popover: #ffffff;
+  --popover-foreground: #12201a;
+
+  /* Brand green. Dark text on green matches the logo's tagline bar and passes contrast. */
+  --primary: #8cc63f;
+  --primary-hover: #7db62f;
+  --primary-edge: #6fa82a;
+  --primary-foreground: #10200a;
+  --primary-soft: #e8f3d3;
+  --primary-text: #4a7c0c; /* green that is readable as text on light surfaces */
+
+  --secondary: #e9efe0;
+  --secondary-foreground: #12201a;
+
+  /* Brand orange */
+  --accent: #f7941d;
+  --accent-hover: #e8860f;
+  --accent-edge: #d97f0b;
+  --accent-foreground: #2a1600;
+  --accent-soft: #fdebd0;
+
+  --muted: #edf2e5;
+  --muted-foreground: #566459;
+
+  --border: #d8e2cb;
+  --input: #bfcdb0;
+  --ring: #8cc63f;
+
+  /* Sidebar stays dark ink in both themes: it is the strong brand surface and carries the white logo. */
+  --sidebar: #12201a;
+  --sidebar-foreground: #d5ddd3;
+  --sidebar-muted: #8a998f;
+  --sidebar-border: #243629;
+  --sidebar-hover: #1a2d23;
+  --sidebar-active: #8cc63f;
+  --sidebar-active-foreground: #10200a;
+
+  --success: #1f8a4c;
+  --success-foreground: #ffffff;
+  --warning: #b45309;
+  --warning-foreground: #ffffff;
+  --destructive: #d23232;
+  --destructive-foreground: #ffffff;
+  --info: #1d6fb8;
+  --info-foreground: #ffffff;
+
+  --radius: 0.625rem;
+  --overlay: rgb(10 18 14 / 0.5);
+  color-scheme: light;
+}
+
+.dark {
+  --background: #0a110c;
+  --foreground: #e8efe5;
+  --card: #111a13;
+  --card-foreground: #e8efe5;
+  --popover: #152019;
+  --popover-foreground: #e8efe5;
+
+  --primary: #9ad14b;
+  --primary-hover: #aadd60;
+  --primary-edge: #7fb835;
+  --primary-foreground: #0c1906;
+  --primary-soft: #1d2e12;
+  --primary-text: #a9db5f;
+
+  --secondary: #1a271e;
+  --secondary-foreground: #e8efe5;
+
+  --accent: #ffa640;
+  --accent-hover: #ffb360;
+  --accent-edge: #e8892a;
+  --accent-foreground: #241300;
+  --accent-soft: #38250f;
+
+  --muted: #17231b;
+  --muted-foreground: #98a99d;
+
+  --border: #233427;
+  --input: #34493a;
+  --ring: #9ad14b;
+
+  --sidebar: #070d09;
+  --sidebar-foreground: #d5ddd3;
+  --sidebar-muted: #86958b;
+  --sidebar-border: #16231a;
+  --sidebar-hover: #111c15;
+  --sidebar-active: #9ad14b;
+  --sidebar-active-foreground: #0c1906;
+
+  --success: #5fcb7a;
+  --success-foreground: #07210f;
+  --warning: #f0a23a;
+  --warning-foreground: #251500;
+  --destructive: #f26b6b;
+  --destructive-foreground: #2a0707;
+  --info: #5aa9f0;
+  --info-foreground: #06172a;
+
+  --overlay: rgb(0 0 0 / 0.65);
+  color-scheme: dark;
+}

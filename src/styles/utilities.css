@@ -1,0 +1,102 @@
+/* Shared utilities and keyframes. Motion is limited to fades and drawer slides: nothing pops or scales. */
+@layer utilities {
+  .scrollbar-thin {
+    scrollbar-width: thin;
+    scrollbar-color: var(--input) transparent;
+  }
+}
+
+@keyframes es-fade-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+@keyframes es-fade-out {
+  from {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+  }
+}
+@keyframes es-slide-in-left {
+  from {
+    transform: translateX(-100%);
+  }
+  to {
+    transform: translateX(0);
+  }
+}
+@keyframes es-slide-out-left {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(-100%);
+  }
+}
+@keyframes es-slide-in-right {
+  from {
+    transform: translateX(100%);
+  }
+  to {
+    transform: translateX(0);
+  }
+}
+@keyframes es-slide-out-right {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(100%);
+  }
+}
+@keyframes es-shimmer {
+  0% {
+    background-position: 200% 0;
+  }
+  100% {
+    background-position: -200% 0;
+  }
+}
+
+.anim-overlay[data-state='open'] {
+  animation: es-fade-in 140ms ease-out;
+}
+.anim-overlay[data-state='closed'] {
+  animation: es-fade-out 100ms ease-in;
+}
+.anim-pop[data-state='open'],
+.anim-dialog[data-state='open'] {
+  animation: es-fade-in 120ms ease-out;
+}
+.anim-pop[data-state='closed'],
+.anim-dialog[data-state='closed'] {
+  animation: es-fade-out 80ms ease-in;
+}
+.anim-sheet-left[data-state='open'] {
+  animation: es-slide-in-left 200ms ease-out;
+}
+.anim-sheet-left[data-state='closed'] {
+  animation: es-slide-out-left 150ms ease-in;
+}
+.anim-sheet-right[data-state='open'] {
+  animation: es-slide-in-right 200ms ease-out;
+}
+.anim-sheet-right[data-state='closed'] {
+  animation: es-slide-out-right 150ms ease-in;
+}
+
+.skeleton-shimmer {
+  background: linear-gradient(
+    90deg,
+    var(--muted) 25%,
+    color-mix(in oklab, var(--muted) 55%, var(--card)) 50%,
+    var(--muted) 75%
+  );
+  background-size: 200% 100%;
+  animation: es-shimmer 1.6s linear infinite;
+}
