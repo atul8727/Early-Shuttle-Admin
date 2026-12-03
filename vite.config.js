@@ -42,6 +42,6 @@ export default defineConfig(({ mode }) => {
     resolve: {
       alias: { '@': path.resolve(import.meta.dirname, './src') },
     },
-    server: { port: 5173, proxy },
+    server: { host: true, port: 5173, allowedHosts: true, proxy },
   };
 });

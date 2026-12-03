@@ -28,6 +28,23 @@ export const ROUTES = {
   organizationEdit: '/corporate/:organizationId/edit',
   employeeCreate: '/corporate/:organizationId/employees/new',
   employeeEdit: '/corporate/:organizationId/employees/:employeeId/edit',
+  schedules: '/schedules',
+  routeSchedules: '/schedules/:routeId',
+  scheduleCreate: '/schedules/:routeId/new',
+  scheduleView: '/schedules/:routeId/:scheduleId',
+  scheduleEdit: '/schedules/:routeId/:scheduleId/edit',
+  bookings: '/bookings',
+  passes: '/passes',
+  passCreate: '/passes/new',
+  passEdit: '/passes/:passId/edit',
+  customPasses: '/custom-passes',
+  customPassCreate: '/custom-passes/new',
+  customPassEdit: '/custom-passes/:customPassId/edit',
+  trips: '/trips',
+  holidays: '/holidays',
+  banners: '/banners',
+  bannerCreate: '/banners/add-banner',
+  notifications: '/notifications',
   unauthorized: '/unauthorized',
   uiKit: '/ui-kit',
 };
@@ -93,6 +110,54 @@ export const EmployeeCreatePage = lazy(
 );
 export const EmployeeEditPage = lazy(
   () => import('@/features/corporate/pages/EmployeeEditPage'),
+);
+export const ScheduleMasterPage = lazy(
+  () => import('@/features/scheduleMaster/pages/ScheduleMasterPage'),
+);
+export const RouteSchedulesPage = lazy(
+  () => import('@/features/scheduleMaster/pages/RouteSchedulesPage'),
+);
+export const ScheduleCreatePage = lazy(
+  () => import('@/features/scheduleMaster/pages/ScheduleCreatePage'),
+);
+export const ScheduleDetailPage = lazy(
+  () => import('@/features/scheduleMaster/pages/ScheduleDetailPage'),
+);
+export const ScheduleEditPage = lazy(
+  () => import('@/features/scheduleMaster/pages/ScheduleEditPage'),
+);
+export const BookingsManagementPage = lazy(
+  () => import('@/features/bookings/pages/BookingsManagementPage'),
+);
+export const PassManagementPage = lazy(
+  () => import('@/features/passes/pages/PassManagementPage'),
+);
+export const PassCreatePage = lazy(
+  () => import('@/features/passes/pages/PassCreatePage'),
+);
+export const PassEditPage = lazy(
+  () => import('@/features/passes/pages/PassEditPage'),
+);
+export const CustomPassCreatePage = lazy(
+  () => import('@/features/customPasses/pages/CustomPassCreatePage'),
+);
+export const CustomPassEditPage = lazy(
+  () => import('@/features/customPasses/pages/CustomPassEditPage'),
+);
+export const TripManagementPage = lazy(
+  () => import('@/features/trips/pages/TripManagementPage'),
+);
+export const HolidayManagementPage = lazy(
+  () => import('@/features/holidays/pages/HolidayManagementPage'),
+);
+export const BannerManagementPage = lazy(
+  () => import('@/features/banners/pages/BannerManagementPage'),
+);
+export const BannerCreatePage = lazy(
+  () => import('@/features/banners/pages/BannerCreatePage'),
+);
+export const NotificationManagementPage = lazy(
+  () => import('@/features/notifications/pages/NotificationManagementPage'),
 );
 export const ModulePlaceholderPage = lazy(
   () => import('@/features/modules/pages/ModulePlaceholderPage'),

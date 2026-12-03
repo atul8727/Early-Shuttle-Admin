@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { ChevronDown } from 'lucide-react';
 import { NavLink, useLocation } from 'react-router';
+import { findNavItem } from '@/config/navigation/navigation.config';
 import { Tooltip } from '@/components/ui/Tooltip';
 import {
   DropdownMenu,
@@ -20,7 +21,7 @@ function ItemLink({ item, collapsed, onNavigate, nested = false }) {
   const Icon = item.icon;
   const { pathname } = useLocation();
   // className must be a plain string here: Radix Tooltip's Slot cannot merge NavLink's function form.
-  const isActive = pathname === item.path;
+  const isActive = pathname === item.path || findNavItem(pathname)?.id === item.id;
   const link = (
     <NavLink
       to={item.path}

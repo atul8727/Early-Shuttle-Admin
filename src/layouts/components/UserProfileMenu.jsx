@@ -1,4 +1,4 @@
-import { LogOut, Settings } from 'lucide-react';
+import { LogOut } from 'lucide-react';
 import { useNavigate } from 'react-router';
 import { toast } from 'sonner';
 import { Avatar } from '@/components/ui/Avatar';
@@ -41,11 +41,6 @@ export function UserProfileMenu() {
           <p className="truncate text-sm font-semibold text-foreground">{name || 'Signed in as'}</p>
           {email && <p className="truncate text-xs text-muted-foreground">{email}</p>}
         </DropdownMenuLabel>
-        <DropdownMenuSeparator />
-        <DropdownMenuItem disabled>
-          <Settings aria-hidden="true" />
-          Profile settings (soon)
-        </DropdownMenuItem>
         <DropdownMenuSeparator />
         <DropdownMenuItem destructive onSelect={handleLogout}>
           <LogOut aria-hidden="true" />

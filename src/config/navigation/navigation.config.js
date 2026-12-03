@@ -1,4 +1,17 @@
-import { Building2, Bus, LayoutDashboard, Palette, Route, Users } from 'lucide-react';
+import {
+  Bell,
+  Building2,
+  Bus,
+  CalendarCheck,
+  CalendarClock,
+  CalendarOff,
+  GalleryHorizontal,
+  LayoutDashboard,
+  MapPinned,
+  Route,
+  Ticket,
+  Users,
+} from 'lucide-react';
 // Icons for the modules that are commented out below. Add them back to the import above when you re-enable a module:
 // BadgePercent, Bell, Building2, CalendarCheck, CalendarClock, CalendarOff, Bus, CreditCard,
 // GalleryHorizontal, MapPinned, Route, Ticket, Users
@@ -22,8 +35,8 @@ export const navigation = [
   },
 
   {
-    id: 'operations',
-    label: 'Operations',
+    id: 'accounts',
+    label: 'Users & Corporate',
     items: [
       {
         id: 'users',
@@ -32,6 +45,20 @@ export const navigation = [
         icon: Users,
         description: 'Riders and their accounts.',
       },
+      {
+        id: 'corporate',
+        label: 'Corporate',
+        path: '/corporate',
+        icon: Building2,
+        description: 'Corporate offices and their employees.',
+      },
+    ],
+  },
+
+  {
+    id: 'operations',
+    label: 'Fleet & Operations',
+    items: [
       {
         id: 'routes',
         label: 'Route Management',
@@ -47,11 +74,67 @@ export const navigation = [
         description: 'Vehicles and the drivers who run them.',
       },
       {
-        id: 'corporate',
-        label: 'Corporate',
-        path: '/corporate',
-        icon: Building2,
-        description: 'Corporate offices and their employees.',
+        id: 'schedules',
+        label: 'Schedule Master',
+        path: '/schedules',
+        icon: CalendarClock,
+        description: 'Shuttle routes, schedules, and timings.',
+      },
+      {
+        id: 'trips',
+        label: 'Trips',
+        path: '/trips',
+        icon: MapPinned,
+        description: 'Live trips and completion tracking.',
+      },
+    ],
+  },
+
+  {
+    id: 'sales',
+    label: 'Bookings & Sales',
+    items: [
+      {
+        id: 'bookings',
+        label: 'Bookings & Payments',
+        path: '/bookings',
+        icon: CalendarCheck,
+        description: 'Shuttle bookings and payment histories.',
+      },
+      {
+        id: 'passes',
+        label: 'Pass Management',
+        path: '/passes',
+        icon: Ticket,
+        description: 'Custom passes, shuttle passes, and purchased pass records.',
+      },
+    ],
+  },
+
+  {
+    id: 'engagement',
+    label: 'Engagement',
+    items: [
+      {
+        id: 'holidays',
+        label: 'Holidays',
+        path: '/holidays',
+        icon: CalendarOff,
+        description: 'Manage holidays shown across the platform.',
+      },
+      {
+        id: 'banners',
+        label: 'Banners',
+        path: '/banners',
+        icon: GalleryHorizontal,
+        description: 'Manage promotional banners shown on the app.',
+      },
+      {
+        id: 'notifications',
+        label: 'Notifications',
+        path: '/notifications',
+        icon: Bell,
+        description: 'Send push notifications to riders.',
       },
     ],
   },
@@ -191,11 +274,11 @@ export const navigation = [
 
 /** Pinned to the bottom of the sidebar. */
 export const footerNavigation = [
-  {
-    id: 'developer',
-    label: 'Developer',
-    items: [{ id: 'ui-kit', label: 'UI Kit', path: '/ui-kit', icon: Palette }],
-  },
+  // {
+  //   id: 'developer',
+  //   label: 'Developer',
+  //   items: [{ id: 'ui-kit', label: 'UI Kit', path: '/ui-kit', icon: Palette }],
+  // },
 ];
 
 /** Flat list of every navigable item with its parent (if any). */
@@ -219,4 +302,18 @@ export const findNavItem = (pathname) =>
         ? flatNavItems.find((item) => item.id === 'vehicles')
         : pathname.startsWith('/corporate/')
           ? flatNavItems.find((item) => item.id === 'corporate')
-          : undefined);
+          : pathname.startsWith('/schedules/')
+            ? flatNavItems.find((item) => item.id === 'schedules')
+            : pathname.startsWith('/bookings/')
+              ? flatNavItems.find((item) => item.id === 'bookings')
+              : pathname.startsWith('/passes/') || pathname.startsWith('/custom-passes/')
+                ? flatNavItems.find((item) => item.id === 'passes')
+                : pathname.startsWith('/trips/')
+                  ? flatNavItems.find((item) => item.id === 'trips')
+                  : pathname.startsWith('/holidays/')
+                    ? flatNavItems.find((item) => item.id === 'holidays')
+                    : pathname.startsWith('/banners/')
+                      ? flatNavItems.find((item) => item.id === 'banners')
+                      : pathname.startsWith('/notifications/')
+                        ? flatNavItems.find((item) => item.id === 'notifications')
+                        : undefined);

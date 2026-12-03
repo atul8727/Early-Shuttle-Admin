@@ -50,5 +50,42 @@ export const API_ENDPOINTS = {
   },
   passes: {
     list: '/admin/pass',
+    detail: (passId) => `/admin/pass/${passId}`,
+    export: '/admin/pass/export',
+    purchased: '/admin/pass/purchased',
+    exportPurchased: '/admin/pass/purchased/export',
+  },
+  customPasses: {
+    list: '/admin/custom-pass',
+    detail: (customPassId) => `/admin/custom-pass/${customPassId}`,
+  },
+  schedules: {
+    list: '/admin/schedule-master',
+    detail: (scheduleId) => `/admin/schedule-master/${scheduleId}`,
+    export: '/admin/schedule-master/export',
+  },
+  bookings: {
+    list: '/admin/bookings',
+    exportBookings: '/admin/bookings/export-bookings',
+    paymentHistories: '/admin/bookings/payment-histories',
+    exportPaymentHistories: '/admin/bookings/export-payment-histories',
+  },
+  trips: {
+    list: '/admin/tripsRouter',
+    complete: (tripId) => `/admin/tripsRouter/${tripId}/complete`,
+  },
+  holidays: {
+    list: '/admin/holidays',
+    detail: (holidayId) => `/admin/holidays/${holidayId}`,
+  },
+  banners: {
+    list: '/admin/banners',
+    status: (bannerId) => `/admin/banners/${bannerId}/status`,
+    detail: (bannerId) => `/admin/banners/${bannerId}`,
+  },
+  notifications: {
+    send: '/notification/send',
+    broadcast: '/notification/broadcast',
+    sendCsv: '/notification/send-csv',
   },
 };
