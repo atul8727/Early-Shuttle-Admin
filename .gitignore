@@ -1,6 +1,26 @@
-node_modules
-dist
+# Dependencies
+node_modules/
+
+# Production build & Vite cache
+dist/
+dist-ssr/
+build/
+.vite/
+coverage/
+
+# Environment files (do not commit URLs, tokens, or local config)
 .env
-.env.local
+.env.*
+*.local
+
+# Logs
 *.log
+npm-debug.log*
+yarn-debug.log*
+pnpm-debug.log*
+
+# Editor & OS files
+.vscode/
+.idea/
 .DS_Store
+Thumbs.db

@@ -2,12 +2,16 @@ import { createBrowserRouter, Navigate, RouterProvider } from 'react-router';
 import AppLayout from '@/layouts/AppLayout';
 import AuthLayout from '@/layouts/AuthLayout';
 import DashboardLayout from '@/layouts/DashboardLayout';
-import { placeholderModules } from '@/config/navigation/navigation.config';
 import RouteErrorPage from '@/features/errors/pages/RouteErrorPage';
 import ProtectedRoute from './ProtectedRoute';
 import PublicRoute from './PublicRoute';
 import {
+  BannerCreatePage,
+  BannerManagementPage,
+  BookingsManagementPage,
   CorporateManagementPage,
+  CustomPassCreatePage,
+  CustomPassEditPage,
   DashboardPage,
   DriverCreatePage,
   DriverDetailPage,
@@ -15,18 +19,28 @@ import {
   EmployeeCreatePage,
   EmployeeEditPage,
   ForgotPasswordPage,
+  HolidayManagementPage,
   LoginPage,
-  ModulePlaceholderPage,
   NotFoundPage,
+  NotificationManagementPage,
   OrganizationCreatePage,
   OrganizationEditPage,
   OrganizationEmployeesPage,
+  PassCreatePage,
+  PassEditPage,
+  PassManagementPage,
   ROUTES,
   ResetPasswordPage,
   RouteCreatePage,
   RouteDetailPage,
   RouteEditPage,
   RouteManagementPage,
+  RouteSchedulesPage,
+  ScheduleCreatePage,
+  ScheduleDetailPage,
+  ScheduleEditPage,
+  ScheduleMasterPage,
+  TripManagementPage,
   UiKitPage,
   UnauthorizedPage,
   UserCreatePage,
@@ -61,8 +75,8 @@ const router = createBrowserRouter([
         ],
       },
 
-      // Signed-in pages. Add a real module by replacing its placeholder entry in config/navigation/navigation.config.js
-      // and adding a route here.
+      // Signed-in pages. Add a module by adding its nav entry in config/navigation/navigation.config.js
+      // and adding its route here.
       {
         element: <ProtectedRoute />,
         children: [
@@ -91,11 +105,27 @@ const router = createBrowserRouter([
               { path: ROUTES.organizationEdit, element: <OrganizationEditPage /> },
               { path: ROUTES.employeeCreate, element: <EmployeeCreatePage /> },
               { path: ROUTES.employeeEdit, element: <EmployeeEditPage /> },
+              { path: ROUTES.schedules, element: <ScheduleMasterPage /> },
+              { path: ROUTES.routeSchedules, element: <RouteSchedulesPage /> },
+              { path: ROUTES.scheduleCreate, element: <ScheduleCreatePage /> },
+              { path: ROUTES.scheduleView, element: <ScheduleDetailPage /> },
+              { path: ROUTES.scheduleEdit, element: <ScheduleEditPage /> },
+              { path: ROUTES.bookings, element: <BookingsManagementPage /> },
+              { path: ROUTES.passes, element: <PassManagementPage /> },
+              { path: ROUTES.passCreate, element: <PassCreatePage /> },
+              { path: ROUTES.passEdit, element: <PassEditPage /> },
+              {
+                path: ROUTES.customPasses,
+                element: <Navigate to="/passes?tab=customPass" replace />,
+              },
+              { path: ROUTES.customPassCreate, element: <CustomPassCreatePage /> },
+              { path: ROUTES.customPassEdit, element: <CustomPassEditPage /> },
+              { path: ROUTES.trips, element: <TripManagementPage /> },
+              { path: ROUTES.holidays, element: <HolidayManagementPage /> },
+              { path: ROUTES.banners, element: <BannerManagementPage /> },
+              { path: ROUTES.bannerCreate, element: <BannerCreatePage /> },
+              { path: ROUTES.notifications, element: <NotificationManagementPage /> },
               { path: ROUTES.uiKit, element: <UiKitPage /> },
-              ...placeholderModules.map((item) => ({
-                path: item.path,
-                element: <ModulePlaceholderPage />,
-              })),
             ],
           },
         ],

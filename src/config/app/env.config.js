@@ -10,9 +10,7 @@ const resolvedUrl = stripTrailingSlash(
   configuredUrl || (import.meta.env.DEV ? DEV_FALLBACK_API_URL : ''),
 );
 
-// Dev only: send API calls through Vite's proxy (/__api) so the browser never makes a cross-origin
-// request. This avoids CORS errors when the dev server runs on a port the backend has not allowed.
-// Set VITE_USE_DEV_PROXY=false to call the API directly instead. Production builds never use the proxy.
+
 function toDevProxyUrl(url) {
   if (!import.meta.env.DEV || import.meta.env.VITE_USE_DEV_PROXY === 'false') return url;
   try {

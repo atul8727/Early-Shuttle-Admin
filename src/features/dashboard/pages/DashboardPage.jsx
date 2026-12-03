@@ -13,6 +13,7 @@ import {
   SegmentedTabsList,
   SegmentedTabsTrigger,
 } from '@/components/ui/SegmentedTabs';
+import { AdminWelcomeCard } from '@/features/dashboard/components/AdminWelcomeCard';
 import { BookingOverview } from '@/features/dashboard/components/BookingOverview';
 import { EarningsOverview } from '@/features/dashboard/components/EarningsOverview';
 import { PassOverview } from '@/features/dashboard/components/PassOverview';
@@ -59,6 +60,8 @@ export default function DashboardPage() {
           </>
         }
       />
+
+      <AdminWelcomeCard />
 
       <SegmentedTabs value={tab} onValueChange={changeTab} className="space-y-4">
         <SegmentedTabsList className="grid-cols-2 lg:grid-cols-4">
