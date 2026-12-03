@@ -159,9 +159,6 @@ export const BannerCreatePage = lazy(
 export const NotificationManagementPage = lazy(
   () => import('@/features/notifications/pages/NotificationManagementPage'),
 );
-export const ModulePlaceholderPage = lazy(
-  () => import('@/features/modules/pages/ModulePlaceholderPage'),
-);
 export const UiKitPage = lazy(() => import('@/features/ui-kit/pages/UiKitPage'));
 export const NotFoundPage = lazy(() => import('@/features/errors/pages/NotFoundPage'));
 export const UnauthorizedPage = lazy(() => import('@/features/errors/pages/UnauthorizedPage'));

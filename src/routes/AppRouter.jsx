@@ -2,7 +2,6 @@ import { createBrowserRouter, Navigate, RouterProvider } from 'react-router';
 import AppLayout from '@/layouts/AppLayout';
 import AuthLayout from '@/layouts/AuthLayout';
 import DashboardLayout from '@/layouts/DashboardLayout';
-import { placeholderModules } from '@/config/navigation/navigation.config';
 import RouteErrorPage from '@/features/errors/pages/RouteErrorPage';
 import ProtectedRoute from './ProtectedRoute';
 import PublicRoute from './PublicRoute';
@@ -22,7 +21,6 @@ import {
   ForgotPasswordPage,
   HolidayManagementPage,
   LoginPage,
-  ModulePlaceholderPage,
   NotFoundPage,
   NotificationManagementPage,
   OrganizationCreatePage,
@@ -77,8 +75,8 @@ const router = createBrowserRouter([
         ],
       },
 
-      // Signed-in pages. Add a real module by replacing its placeholder entry in config/navigation/navigation.config.js
-      // and adding a route here.
+      // Signed-in pages. Add a module by adding its nav entry in config/navigation/navigation.config.js
+      // and adding its route here.
       {
         element: <ProtectedRoute />,
         children: [
@@ -128,10 +126,6 @@ const router = createBrowserRouter([
               { path: ROUTES.bannerCreate, element: <BannerCreatePage /> },
               { path: ROUTES.notifications, element: <NotificationManagementPage /> },
               { path: ROUTES.uiKit, element: <UiKitPage /> },
-              ...placeholderModules.map((item) => ({
-                path: item.path,
-                element: <ModulePlaceholderPage />,
-              })),
             ],
           },
         ],
