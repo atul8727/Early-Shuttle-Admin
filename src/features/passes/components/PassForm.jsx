@@ -204,9 +204,9 @@ export function PassForm({
   const handleFormSubmit = (values) => onSubmit(buildPassPayload(values));
 
   return (
-    <form onSubmit={handleSubmit(handleFormSubmit)} className="space-y-6" noValidate>
+    <form onSubmit={handleSubmit(handleFormSubmit)} className="space-y-4" noValidate>
       <Card>
-        <CardHeader>
+        <CardHeader className="pb-3">
           <CardTitle>Pass Details</CardTitle>
           <CardDescription>
             Configure the pass name, pricing, custom pass type duration, and number of rides.
@@ -299,18 +299,25 @@ export function PassForm({
       </Card>
 
       <Card>
-        <CardHeader className="flex flex-row items-center justify-between gap-4">
+        <CardHeader className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
           <div>
             <CardTitle>Routes and Stops</CardTitle>
             <CardDescription>
               Select one or more routes covered by this pass and review their stops.
             </CardDescription>
           </div>
-          <Badge variant="primary">{selectedRoutesList.length} Routes Selected</Badge>
+          <Badge variant="primary" className="self-start sm:self-auto">
+            {selectedRoutesList.length} Routes Selected
+          </Badge>
         </CardHeader>
         <CardContent className="grid gap-6 lg:grid-cols-2">
-          <FormField label="Route Name" error={errors.route_ids?.message} required>
-            <div className="space-y-3">
+          <FormField
+            label="Route Name"
+            error={errors.route_ids?.message}
+            required
+            className="min-w-0"
+          >
+            <div className="min-w-0 space-y-3">
               <Input
                 icon={Search}
                 placeholder="Search route by name or code"
@@ -339,7 +346,7 @@ export function PassForm({
                 </div>
               ) : null}
 
-              <div className="scrollbar-thin max-h-72 divide-y divide-border overflow-y-auto rounded-lg border border-border bg-muted/15">
+              <div className="scrollbar-thin max-h-56 divide-y divide-border overflow-y-auto rounded-lg border border-border bg-muted/15">
                 {filteredRoutes.length === 0 ? (
                   <p className="px-4 py-6 text-center text-xs text-muted-foreground">
                     No matching routes found.
@@ -361,7 +368,9 @@ export function PassForm({
                           onCheckedChange={(state) => toggleRoute(route.id, Boolean(state))}
                         />
                         <div className="min-w-0 flex-1">
-                          <p className="font-medium text-foreground">{route.name || 'N/A'}</p>
+                          <p className="break-words font-medium text-foreground">
+                            {route.name || 'N/A'}
+                          </p>
                           <p className="text-xs text-muted-foreground">
                             Route Code: {route.routeCode ?? 'N/A'}
                             {route.distance !== null && route.distance !== undefined
@@ -377,9 +386,9 @@ export function PassForm({
             </div>
           </FormField>
 
-          <div className="space-y-1.5">
+          <div className="min-w-0 space-y-1.5">
             <p className="text-sm font-medium text-foreground">Stops</p>
-            <div className="scrollbar-thin max-h-[24.5rem] space-y-3 overflow-y-auto rounded-lg border border-border bg-muted/15 p-3.5">
+            <div className="scrollbar-thin max-h-[17.5rem] space-y-3 overflow-y-auto rounded-lg border border-border bg-muted/15 p-3.5">
               {selectedRoutesList.length === 0 ? (
                 <div className="flex flex-col items-center justify-center py-12 text-center text-xs text-muted-foreground">
                   <RouteIcon className="mb-2 size-5 text-muted-foreground/70" />

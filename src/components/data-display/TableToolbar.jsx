@@ -13,11 +13,11 @@ export function TableToolbar({
   return (
     <div
       className={cn(
-        'flex flex-col gap-3 p-4 sm:flex-row sm:items-center sm:justify-between',
+        'flex flex-col gap-3 p-4 lg:flex-row lg:items-center lg:justify-between',
         className,
       )}
     >
-      <div className="flex flex-1 flex-col gap-2 sm:flex-row sm:items-center">
+      <div className="flex min-w-0 flex-1 flex-col gap-2 sm:flex-row sm:flex-wrap sm:items-center">
         {onSearchChange && (
           <SearchInput
             value={search ?? ''}
@@ -29,7 +29,7 @@ export function TableToolbar({
         )}
         {filters}
       </div>
-      {actions && <div className="flex items-center gap-2">{actions}</div>}
+      {actions && <div className="flex shrink-0 flex-wrap items-center gap-2">{actions}</div>}
     </div>
   );
 }

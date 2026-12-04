@@ -10,8 +10,10 @@ export function RoutesCell({ routes = [] }) {
   const remaining = routes.slice(1);
 
   return (
-    <div className="space-y-1">
-      <p className="font-medium text-foreground">{first.name || 'N/A'}</p>
+    <div className="min-w-0 space-y-1">
+      <p className="line-clamp-2 break-words font-medium text-foreground" title={first.name || 'N/A'}>
+        {first.name || 'N/A'}
+      </p>
       <div className="flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
         <span>Route Code: {first.routeCode ?? 'N/A'}</span>
         {remaining.length > 0 ? (

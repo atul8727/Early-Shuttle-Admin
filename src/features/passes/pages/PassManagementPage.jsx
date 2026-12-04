@@ -41,8 +41,8 @@ export default function PassManagementPage() {
         }
       />
 
-      <SegmentedTabs value={activeTab} onValueChange={handleTabChange} className="space-y-4">
-        <SegmentedTabsList className="inline-grid w-full grid-cols-3 sm:w-auto sm:min-w-[28rem]">
+      <SegmentedTabs value={activeTab} onValueChange={handleTabChange} className="min-w-0 space-y-4">
+        <SegmentedTabsList className="grid w-full grid-cols-1 gap-1 sm:inline-grid sm:w-auto sm:min-w-[26rem] sm:grid-cols-3">
           <SegmentedTabsTrigger value={PASS_TABS.customPass} className="h-9">
             <BadgePercent />
             Custom Pass
@@ -57,15 +57,15 @@ export default function PassManagementPage() {
           </SegmentedTabsTrigger>
         </SegmentedTabsList>
 
-        <SegmentedTabsContent value={PASS_TABS.customPass}>
+        <SegmentedTabsContent value={PASS_TABS.customPass} className="min-w-0">
           <CustomPassesPanel />
         </SegmentedTabsContent>
 
-        <SegmentedTabsContent value={PASS_TABS.pass}>
+        <SegmentedTabsContent value={PASS_TABS.pass} className="min-w-0">
           <PassesPanel />
         </SegmentedTabsContent>
 
-        <SegmentedTabsContent value={PASS_TABS.purchasedPass}>
+        <SegmentedTabsContent value={PASS_TABS.purchasedPass} className="min-w-0">
           <PurchasedPassesPanel />
         </SegmentedTabsContent>
       </SegmentedTabs>
