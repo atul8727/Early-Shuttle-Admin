@@ -93,7 +93,7 @@ export function PassesPanel() {
       cell: (pass) => (
         <CopyableText
           value={pass.passNumber || pass.id}
-          maxLength={10}
+          maxLength={8}
           label="Pass ID"
         />
       ),
@@ -101,13 +101,13 @@ export function PassesPanel() {
     {
       key: 'name',
       header: 'Pass Name',
-      className: 'min-w-44 font-semibold text-foreground',
+      className: 'min-w-36 font-semibold text-foreground',
       cell: (pass) => pass.name || 'N/A',
     },
     {
       key: 'routes',
       header: 'Route',
-      className: 'min-w-72',
+      className: 'min-w-48 max-w-64',
       cell: (pass) => <RoutesCell routes={pass.routes} />,
     },
     {
@@ -166,7 +166,7 @@ export function PassesPanel() {
   return (
     <>
       <Card className="overflow-hidden">
-        <div className="flex flex-wrap items-center justify-between gap-4 border-b border-border px-6 py-4">
+        <div className="flex flex-wrap items-center justify-between gap-4 border-b border-border px-4 py-4 sm:px-6">
           <div className="flex items-start gap-3">
             <span className="mt-0.5 flex size-9 shrink-0 items-center justify-center rounded-lg bg-primary-soft text-primary">
               <Ticket className="size-4" />
@@ -224,7 +224,6 @@ export function PassesPanel() {
         />
 
         <DataTable
-          className="min-w-[1060px]"
           columns={columns}
           data={passes}
           loading={loading && !data}

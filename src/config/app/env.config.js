@@ -2,7 +2,7 @@
 const stripTrailingSlash = (value) => value.replace(/\/+$/, '');
 
 // Used only by `npm run dev` when .env has no VITE_API_BASE_URL. Production builds never use it.
-const DEV_FALLBACK_API_URL = 'https://uat.earlyshuttle.com/api/v1';
+const DEV_FALLBACK_API_URL = 'https://earlyshuttle.com/api/v1';
 
 const configuredUrl = import.meta.env.VITE_API_BASE_URL?.trim() ?? '';
 

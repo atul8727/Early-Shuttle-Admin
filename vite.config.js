@@ -4,7 +4,7 @@ import react from '@vitejs/plugin-react';
 import tailwindcss from '@tailwindcss/vite';
 
 // Same fallback as src/config/app/env.config.js
-const DEV_FALLBACK_API_URL = 'https://uat.earlyshuttle.com/api/v1';
+const DEV_FALLBACK_API_URL = 'https://earlyshuttle.com/api/v1';
 
 export default defineConfig(({ mode }) => {
   const env = loadEnv(mode, process.cwd(), 'VITE_');
@@ -22,9 +22,7 @@ export default defineConfig(({ mode }) => {
         secure: true,
         rewrite: (p) => p.replace(/^\/__api/, ''),
         cookieDomainRewrite: '',
-        // The backend answers 500 when a request carries an Origin it does not know (the CORS check throws).
-        // Postman sends no Origin, which is why it works there. Remove it so the server sees a plain request,
-        // exactly like Postman. This only affects `npm run dev`.
+        
         configure: (proxy) => {
           proxy.on('proxyReq', (proxyReq) => {
             proxyReq.removeHeader('origin');

@@ -1,3 +1,5 @@
+import { format } from 'date-fns';
+
 const numberOrNull = (value) => {
   if (value === null || value === undefined || value === '') return null;
   const parsed = Number(value);
@@ -103,5 +105,80 @@ export function normalizeScheduleDetail(response) {
   return {
     ...normalizeSchedule(raw),
     stopTimings: rawTimings.map(normalizeStopTiming),
+  };
+}
+
+function parseScheduleDate(value) {
+  if (!value) return null;
+  const match = String(value).match(/^(\d{4})-(\d{2})-(\d{2})/);
+  const parsed = match
+    ? new Date(Number(match[1]), Number(match[2]) - 1, Number(match[3]))
+    : new Date(value);
+  return Number.isNaN(parsed.getTime()) ? null : parsed;
+}
+
+export function formatScheduleDate(value, pattern = 'dd MMM yyyy') {
+  const parsed = parseScheduleDate(value);
+  return parsed ? format(parsed, pattern) : value ? String(value) : 'N/A';
+}
+
+export function normalizeBookingStat(raw = {}) {
+  const date = raw.date ?? '';
+  const totalSeatingCapacity = numberOrNull(raw.total_seating_capacity) ?? 0;
+  const totalBookings = numberOrNull(raw.total_bookings) ?? 0;
+
+  return {
+    id: raw.id ?? `${raw.schedule_id ?? 'stat'}-${date}`,
+    scheduleId: raw.schedule_id ?? '',
+    date,
+    dateLabel: formatScheduleDate(date, 'dd MMM yyyy'),
+    dayLabel: formatScheduleDate(date, 'EEEE'),
+    totalSeatingCapacity,
+    totalBookings,
+    availableSeats: Math.max(0, totalSeatingCapacity - totalBookings),
+    vehicleAvailabilityStatus: raw.vehicle_availability_status || 'N/A',
+    vehicleId: raw.vehicle_id ?? null,
+    createdAt: raw.createdAt ?? raw.created_at ?? null,
+    updatedAt: raw.updatedAt ?? raw.updated_at ?? null,
+  };
+}
+
+export function normalizeBookingStatsList(response) {
+  const rawList = Array.isArray(response?.data)
+    ? response.data
+    : Array.isArray(response?.data?.stats)
+      ? response.data.stats
+      : Array.isArray(response?.data?.items)
+        ? response.data.items
+        : [];
+
+  return {
+    stats: rawList.map(normalizeBookingStat),
+    message: response?.message ?? '',
+  };
+}
+
+export function normalizeBookingUser(raw = {}) {
+  return {
+    id: raw.booking_id ? `${raw.booking_id}-${raw.user_id ?? ''}` : raw.user_id ?? '',
+    bookingId: raw.booking_id ? String(raw.booking_id) : 'N/A',
+    userId: raw.user_id ?? '',
+    name: raw.name ?? '',
+    phoneNumber: raw.phone_number ?? '',
+    status: raw.status || 'N/A',
+    pickupStop: raw.pickup_stop ?? '',
+    dropStop: raw.drop_stop ?? '',
+  };
+}
+
+export function normalizeBookingUsersResponse(response) {
+  const data = response?.data ?? {};
+  const bookings = Array.isArray(data.bookings) ? data.bookings.map(normalizeBookingUser) : [];
+  return {
+    scheduleId: data.schedule_id ?? '',
+    date: data.date ?? '',
+    dateLabel: formatScheduleDate(data.date, 'dd MMM yyyy'),
+    totalUsers: numberOrNull(data.total_users) ?? bookings.length,
+    bookings,
   };
 }

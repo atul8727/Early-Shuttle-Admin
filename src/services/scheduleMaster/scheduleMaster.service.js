@@ -17,6 +17,19 @@ export const scheduleMasterService = {
       ...options,
     }),
 
+  bookingStats: (scheduleId, options) =>
+    apiClient.get(API_ENDPOINTS.schedules.bookingStats(scheduleId), {
+      headers: JSON_HEADERS,
+      ...options,
+    }),
+
+  bookingUsers: (scheduleId, query, options) =>
+    apiClient.get(API_ENDPOINTS.schedules.bookingUsers(scheduleId), {
+      headers: JSON_HEADERS,
+      query,
+      ...options,
+    }),
+
   create: (payload, options) =>
     apiClient.post(API_ENDPOINTS.schedules.list, payload, options),
 

@@ -91,13 +91,13 @@ export function PurchasedPassesPanel() {
       header: 'Purchased Pass ID',
       className: 'whitespace-nowrap',
       cell: (item) => (
-        <CopyableText value={item.userPassNumber} maxLength={10} label="Purchased Pass ID" />
+        <CopyableText value={item.userPassNumber} maxLength={8} label="Purchased Pass ID" />
       ),
     },
     {
       key: 'passenger',
       header: 'Passenger',
-      className: 'min-w-44',
+      className: 'min-w-36',
       cell: (item) => (
         <div>
           <p className="font-semibold text-foreground">{item.user?.name || 'N/A'}</p>
@@ -110,7 +110,7 @@ export function PurchasedPassesPanel() {
     {
       key: 'routes',
       header: 'Route',
-      className: 'min-w-72',
+      className: 'min-w-44 max-w-60',
       cell: (item) => <RoutesCell routes={item.routes} />,
     },
     {
@@ -174,7 +174,7 @@ export function PurchasedPassesPanel() {
 
   return (
     <Card className="overflow-hidden">
-      <div className="flex flex-wrap items-center justify-between gap-4 border-b border-border px-6 py-4">
+      <div className="flex flex-wrap items-center justify-between gap-4 border-b border-border px-4 py-4 sm:px-6">
         <div className="flex items-start gap-3">
           <span className="mt-0.5 flex size-9 shrink-0 items-center justify-center rounded-lg bg-primary-soft text-primary">
             <Ticket className="size-4" />
@@ -201,7 +201,7 @@ export function PurchasedPassesPanel() {
         }}
         searchPlaceholder="Search purchased pass by user name, user email, pass id"
         filters={
-          <div className="flex flex-wrap items-center gap-2">
+          <div className="flex w-full flex-wrap items-center gap-2 sm:w-auto">
             <Select
               value={status}
               onValueChange={(val) => {
@@ -209,7 +209,7 @@ export function PurchasedPassesPanel() {
                 setStatus(val);
               }}
             >
-              <SelectTrigger className="w-36">
+              <SelectTrigger className="w-full sm:w-36">
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>
@@ -226,7 +226,7 @@ export function PurchasedPassesPanel() {
               type="date"
               aria-label="Choose Start Date"
               title="Start Date"
-              containerClassName="w-40"
+              containerClassName="w-full sm:w-40"
               value={startDate}
               max={endDate || undefined}
               onChange={(event) => {
@@ -240,7 +240,7 @@ export function PurchasedPassesPanel() {
               type="date"
               aria-label="Choose End Date"
               title="End Date"
-              containerClassName="w-40"
+              containerClassName="w-full sm:w-40"
               value={endDate}
               min={startDate || undefined}
               onChange={(event) => {
@@ -260,7 +260,6 @@ export function PurchasedPassesPanel() {
       />
 
       <DataTable
-        className="min-w-[1380px]"
         columns={columns}
         data={passes}
         loading={loading && !data}

@@ -1,6 +1,7 @@
 import {
   ArrowLeft,
   Bus,
+  CalendarCheck,
   CalendarClock,
   Download,
   Eye,
@@ -226,9 +227,15 @@ export default function RouteSchedulesPage() {
       key: 'actions',
       header: 'Actions',
       align: 'right',
-      className: 'min-w-40',
+      className: 'min-w-64',
       cell: (schedule) => (
         <div className="flex justify-end gap-2">
+          <Button asChild size="sm" variant="outline">
+            <Link to={`/schedules/${routeId}/${schedule.id}/bookings`}>
+              <CalendarCheck />
+              Booking
+            </Link>
+          </Button>
           <Button asChild size="sm" variant="secondary">
             <Link to={`/schedules/${routeId}/${schedule.id}`}>
               <Eye />
