@@ -5,7 +5,10 @@ import {
   CalendarCheck,
   CalendarClock,
   CalendarOff,
+  CalendarPlus,
+  Coins,
   GalleryHorizontal,
+  Gift,
   LayoutDashboard,
   MapPinned,
   Route,
@@ -103,6 +106,34 @@ export const navigation = [
   },
 
   {
+    id: 'bulkBooking',
+    label: 'Bulk & Ride Credits',
+    items: [
+      {
+        id: 'preBooking',
+        label: 'Pre-Booking',
+        path: '/pre-booking',
+        icon: CalendarPlus,
+        description: 'Bulk pre-book shuttle rides via CSV or Excel upload.',
+      },
+      {
+        id: 'creditRides',
+        label: 'Credit Rides',
+        path: '/credit-rides',
+        icon: Coins,
+        description: 'Manage and issue ride credits.',
+      },
+      {
+        id: 'freeRides',
+        label: 'Free Rides',
+        path: '/free-rides',
+        icon: Gift,
+        description: 'Manage and assign complimentary free rides.',
+      },
+    ],
+  },
+
+  {
     id: 'engagement',
     label: 'Engagement',
     items: [
@@ -167,4 +198,10 @@ export const findNavItem = (pathname) =>
                       ? flatNavItems.find((item) => item.id === 'banners')
                       : pathname.startsWith('/notifications/')
                         ? flatNavItems.find((item) => item.id === 'notifications')
-                        : undefined);
+                        : pathname.startsWith('/pre-booking/')
+                          ? flatNavItems.find((item) => item.id === 'preBooking')
+                          : pathname.startsWith('/credit-rides/')
+                            ? flatNavItems.find((item) => item.id === 'creditRides')
+                            : pathname.startsWith('/free-rides/')
+                              ? flatNavItems.find((item) => item.id === 'freeRides')
+                              : undefined);

@@ -62,6 +62,8 @@ export const API_ENDPOINTS = {
   schedules: {
     list: '/admin/schedule-master',
     detail: (scheduleId) => `/admin/schedule-master/${scheduleId}`,
+    bookingStats: (scheduleId) => `/admin/schedule-master/${scheduleId}/booking-stats`,
+    bookingUsers: (scheduleId) => `/admin/schedule-master/${scheduleId}/booking-users`,
     export: '/admin/schedule-master/export',
   },
   bookings: {
@@ -69,6 +71,13 @@ export const API_ENDPOINTS = {
     exportBookings: '/admin/bookings/export-bookings',
     paymentHistories: '/admin/bookings/payment-histories',
     exportPaymentHistories: '/admin/bookings/export-payment-histories',
+  },
+  bulkBooking: {
+    preBook: '/admin/bulk-booking/pre-book',
+    assignFreeRidesManual: '/admin/bulk-booking/assign-free-rides-manual',
+    assignFreeRidesBulk: '/admin/bulk-booking/assign-free-rides',
+    giveCreditRideManual: '/ride/give-credit-ride',
+    giveCreditRidesBulk: '/ride/give-credit-rides/bulk',
   },
   trips: {
     list: '/admin/tripsRouter',

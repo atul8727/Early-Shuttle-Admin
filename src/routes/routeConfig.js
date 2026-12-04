@@ -32,6 +32,8 @@ export const ROUTES = {
   routeSchedules: '/schedules/:routeId',
   scheduleCreate: '/schedules/:routeId/new',
   scheduleView: '/schedules/:routeId/:scheduleId',
+  scheduleBookings: '/schedules/:routeId/:scheduleId/bookings',
+  scheduleBookingUsers: '/schedules/:routeId/:scheduleId/bookings/:date',
   scheduleEdit: '/schedules/:routeId/:scheduleId/edit',
   bookings: '/bookings',
   passes: '/passes',
@@ -40,6 +42,9 @@ export const ROUTES = {
   customPasses: '/custom-passes',
   customPassCreate: '/custom-passes/new',
   customPassEdit: '/custom-passes/:customPassId/edit',
+  preBooking: '/pre-booking',
+  creditRides: '/credit-rides',
+  freeRides: '/free-rides',
   trips: '/trips',
   holidays: '/holidays',
   banners: '/banners',
@@ -123,6 +128,12 @@ export const ScheduleCreatePage = lazy(
 export const ScheduleDetailPage = lazy(
   () => import('@/features/scheduleMaster/pages/ScheduleDetailPage'),
 );
+export const ScheduleBookingsPage = lazy(
+  () => import('@/features/scheduleMaster/pages/ScheduleBookingsPage'),
+);
+export const ScheduleBookingUsersPage = lazy(
+  () => import('@/features/scheduleMaster/pages/ScheduleBookingUsersPage'),
+);
 export const ScheduleEditPage = lazy(
   () => import('@/features/scheduleMaster/pages/ScheduleEditPage'),
 );
@@ -144,6 +155,9 @@ export const CustomPassCreatePage = lazy(
 export const CustomPassEditPage = lazy(
   () => import('@/features/customPasses/pages/CustomPassEditPage'),
 );
+export const PreBookingPage = lazy(() => import('@/features/bulkBooking/pages/PreBookingPage'));
+export const CreditRidesPage = lazy(() => import('@/features/bulkBooking/pages/CreditRidesPage'));
+export const FreeRidesPage = lazy(() => import('@/features/bulkBooking/pages/FreeRidesPage'));
 export const TripManagementPage = lazy(
   () => import('@/features/trips/pages/TripManagementPage'),
 );
