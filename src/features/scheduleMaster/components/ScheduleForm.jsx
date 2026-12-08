@@ -1,10 +1,13 @@
 import { zodResolver } from '@hookform/resolvers/zod';
+import { format } from 'date-fns';
 import {
   ArrowLeftRight,
   Bus,
+  Calendar,
   CalendarDays,
   IndianRupee,
   MapPin,
+  User,
   UserCheck,
 } from 'lucide-react';
 import { useMemo } from 'react';
@@ -73,6 +76,7 @@ export function ScheduleForm({
   submitting = false,
 }) {
   const editing = mode === 'edit';
+  const todayIso = format(new Date(), 'yyyy-MM-dd');
   const routeStops = useMemo(() => route?.stops ?? [], [route?.stops]);
 
   const driverOptions = useMemo(
@@ -121,6 +125,8 @@ export function ScheduleForm({
           : '',
       schedule_type: schedule?.scheduleType === 'REVERSE' ? 'REVERSE' : 'FORWARD',
       operating_days: Array.isArray(schedule?.operatingDays) ? schedule.operatingDays : [],
+      effective_date: '',
+      changed_by: '',
       stops_timing: buildInitialStopTimings(routeStops, schedule),
     },
   });
@@ -150,6 +156,7 @@ export function ScheduleForm({
   };
 
   const handleScheduleTypeChange = (nextType) => {
+    if (nextType === scheduleType) return;
     setValue('schedule_type', nextType, { shouldValidate: true });
     if (routeStops.length === 0) return;
 
@@ -161,7 +168,7 @@ export function ScheduleForm({
       orderedStops.map((stop) => ({
         stop_id: stop.id,
         stop_name: stop.name || 'Stop',
-        estimated_arrival_time: existingTimes.get(stop.id) ?? '',
+        estimated_arrival_time: editing ? '' : (existingTimes.get(stop.id) ?? ''),
       })),
     );
   };
@@ -292,6 +299,26 @@ export function ScheduleForm({
                 {...register('fare')}
               />
             </FormField>
+
+            <FormField label="Effective From Date" error={errors.effective_date?.message} required>
+              <Input
+                icon={Calendar}
+                iconClassName="text-primary"
+                type="date"
+                min={todayIso}
+                {...register('effective_date')}
+              />
+            </FormField>
+
+            <FormField label="Changed By" error={errors.changed_by?.message} required>
+              <Input
+                icon={User}
+                iconClassName="text-accent"
+                type="text"
+                placeholder="Enter name"
+                {...register('changed_by')}
+              />
+            </FormField>
           </div>
 
           <FormField label="Select Days" error={errors.operating_days?.message} required>
@@ -343,7 +370,7 @@ export function ScheduleForm({
       </Card>
 
       <Card className="overflow-hidden">
-        <CardHeader className="flex flex-row items-center justify-between gap-4">
+        <CardHeader className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
           <div>
             <CardTitle>Stop Arrival Timings</CardTitle>
             <CardDescription>
@@ -351,7 +378,7 @@ export function ScheduleForm({
               {scheduleType === 'REVERSE' ? 'reverse' : 'forward'} route direction.
             </CardDescription>
           </div>
-          <Badge variant={scheduleType === 'REVERSE' ? 'accent' : 'primary'}>
+          <Badge variant={scheduleType === 'REVERSE' ? 'accent' : 'primary'} className="self-start sm:self-auto">
             {scheduleType} · {stopFields.length} Stops
           </Badge>
         </CardHeader>

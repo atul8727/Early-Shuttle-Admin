@@ -21,56 +21,157 @@ const requiredNumber = (label, { min, max, positive, integer } = {}) =>
     })(),
   );
 
-const stopSchema = z.object({
-  id: z.string().optional(),
+const optionalPositiveNumber = (label) =>
+  z.preprocess(
+    (val) => {
+      if (val === '' || val === null || val === undefined) return undefined;
+      if (typeof val === 'string' && val.trim() === '') return undefined;
+      return Number(val);
+    },
+    z
+      .number({
+        error: () => `Enter a valid ${label.toLowerCase()}.`,
+      })
+      .refine(Number.isFinite, `Enter a valid ${label.toLowerCase()}.`)
+      .positive(`${label} must be greater than 0.`)
+      .optional(),
+  );
+
+export const stopFormSchema = z.object({
   name: z.string().trim().min(2, 'Stop name must be at least 2 characters.'),
   latitude: requiredNumber('Latitude', { min: -90, max: 90 }),
   longitude: requiredNumber('Longitude', { min: -180, max: 180 }),
+  landmark: z.string().trim().optional(),
+  zone: z.string().trim().optional(),
 });
 
-export const createRouteSchema = z.object({
-  route_code: requiredNumber('Route code', { positive: true }),
-  route_type: z.enum(['ALL', 'B2C', 'B2B'], {
-    error: () => 'Select a valid route type.',
-  }),
-  distance: requiredNumber('Distance', { positive: true }),
-  estimated_duration_minutes: requiredNumber('Estimated time', { positive: true }).refine(
-    (minutes) => Math.round(minutes * 60) >= 5,
-    'Estimated duration must be at least 5 seconds.',
-  ),
-  organization_id: z.string().trim().optional(),
-  start_route: stopSchema,
-  end_route: stopSchema,
-  stops: z
-    .array(stopSchema)
-    .min(1, 'Add at least 1 intermediate stop.')
-    .max(40, 'Maximum 40 intermediate stops are allowed.'),
-});
+export const createStopSchema = stopFormSchema;
+
+export function buildCreateStopPayload(values) {
+  const payload = {
+    name: values.name.trim(),
+    latitude: Number(values.latitude),
+    longitude: Number(values.longitude),
+  };
+
+  const landmark = values.landmark?.trim();
+  const zone = values.zone?.trim();
+  if (landmark) payload.landmark = landmark;
+  if (zone) payload.zone = zone;
+
+  return payload;
+}
+
+export function buildUpdateStopPayload(values, initialStop = {}) {
+  const payload = {};
+
+  const nextName = values.name.trim();
+  if (nextName !== String(initialStop.name ?? '').trim()) {
+    payload.name = nextName;
+  }
+
+  const nextLandmark = values.landmark?.trim() ?? '';
+  if (nextLandmark !== String(initialStop.landmark ?? '').trim()) {
+    payload.landmark = nextLandmark;
+  }
+
+  const nextZone = values.zone?.trim() ?? '';
+  if (nextZone !== String(initialStop.zone ?? '').trim()) {
+    payload.zone = nextZone;
+  }
+
+  const nextLat = Number(values.latitude);
+  const nextLng = Number(values.longitude);
+  const prevLat = Number(initialStop.latitude);
+  const prevLng = Number(initialStop.longitude);
+  if (nextLat !== prevLat || nextLng !== prevLng) {
+    payload.latitude = nextLat;
+    payload.longitude = nextLng;
+  }
+
+  return payload;
+}
+
+const selectedStopSchema = z
+  .object({
+    id: z.string().trim().min(1, 'Please select a stop.'),
+    name: z.string().optional(),
+    landmark: z.string().optional(),
+    zone: z.string().optional(),
+    latitude: z.union([z.number(), z.string()]).optional(),
+    longitude: z.union([z.number(), z.string()]).optional(),
+  })
+  .nullable()
+  .refine((val) => Boolean(val && val.id), 'Please select a stop.');
+
+export const createRouteSchema = z
+  .object({
+    route_code: requiredNumber('Route code', { positive: true }),
+    route_type: z.enum(['ALL', 'B2C', 'B2B'], {
+      error: () => 'Select a valid route type.',
+    }),
+    distance: optionalPositiveNumber('Distance'),
+    estimated_duration_minutes: requiredNumber('Estimated time', { positive: true }).refine(
+      (minutes) => Math.round(minutes * 60) >= 5,
+      'Estimated duration must be at least 5 seconds.',
+    ),
+    description: z.string().trim().optional(),
+    organization_id: z.string().trim().optional(),
+    start_route: selectedStopSchema,
+    end_route: selectedStopSchema,
+    stops: z
+      .array(selectedStopSchema)
+      .max(40, 'Maximum 40 intermediate stops are allowed.'),
+  })
+  .superRefine((values, ctx) => {
+    const seen = new Set();
+
+    const registerStopId = (id, path) => {
+      if (!id) return;
+      if (seen.has(id)) {
+        ctx.addIssue({
+          code: 'custom',
+          message: 'Same stop cannot be selected twice on a route.',
+          path,
+        });
+        return;
+      }
+      seen.add(id);
+    };
+
+    registerStopId(values.start_route?.id, ['start_route']);
+    values.stops?.forEach((stop, index) => {
+      registerStopId(stop?.id, ['stops', index]);
+    });
+    registerStopId(values.end_route?.id, ['end_route']);
+  });
 
 export const editRouteSchema = createRouteSchema;
 
-function formatStopPayload(stop) {
-  const result = {
-    name: stop.name.trim(),
-    latitude: Number(stop.latitude),
-    longitude: Number(stop.longitude),
-  };
-  if (stop.id) {
-    result.id = stop.id;
-  }
-  return result;
+export function getRouteStopIds(values) {
+  return [
+    values?.start_route?.id,
+    ...(values?.stops ?? []).map((stop) => stop?.id),
+    values?.end_route?.id,
+  ].filter(Boolean);
 }
 
 export function buildCreateRoutePayload(values) {
   const payload = {
     route_code: Number(values.route_code),
     route_type: values.route_type,
-    distance: Number(values.distance),
     estimated_duration: Math.round(Number(values.estimated_duration_minutes) * 60),
-    start_route: formatStopPayload(values.start_route),
-    end_route: formatStopPayload(values.end_route),
-    stops: values.stops.map(formatStopPayload),
+    stop_ids: getRouteStopIds(values),
   };
+
+  if (values.distance !== undefined && values.distance !== null && values.distance !== '') {
+    payload.distance = Number(values.distance);
+  }
+
+  const description = values.description?.trim();
+  if (description) {
+    payload.description = description;
+  }
 
   if (values.route_type === 'B2B' && values.organization_id?.trim()) {
     payload.organization_id = values.organization_id.trim();
@@ -79,4 +180,16 @@ export function buildCreateRoutePayload(values) {
   return payload;
 }
 
-export const buildEditRoutePayload = buildCreateRoutePayload;
+export function buildEditRoutePayload(values, initialStopIds = []) {
+  const payload = buildCreateRoutePayload(values);
+  const nextStopIds = payload.stop_ids ?? [];
+  const stopsChanged =
+    nextStopIds.length !== initialStopIds.length ||
+    nextStopIds.some((id, index) => id !== initialStopIds[index]);
+
+  if (!stopsChanged) {
+    delete payload.stop_ids;
+  }
+
+  return payload;
+}

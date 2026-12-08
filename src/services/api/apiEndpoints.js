@@ -21,8 +21,13 @@ export const API_ENDPOINTS = {
   routes: {
     list: '/admin/route',
     metadata: '/admin/route/metadata',
-    detail: (routeId) => `/admin/route/${routeId}`,
     export: '/admin/route/export',
+    create: '/admin/route',
+    detail: (routeId) => `/admin/route/${routeId}`,
+  },
+  stops: {
+    list: '/admin/stop',
+    detail: (stopId) => `/admin/stop/${stopId}`,
   },
   vehicles: {
     list: '/admin/vehicle',

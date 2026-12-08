@@ -92,7 +92,7 @@ export function normalizeRouteMetadata(response) {
 }
 
 export function normalizeRouteDetail(response) {
-  const raw = response?.data ?? response ?? {};
+  const raw = response?.data?.route ?? response?.data ?? response ?? {};
   const base = normalizeRoute(raw);
   const startCoordinates = normalizeCoordinates(
     raw.start_coordinates,
@@ -120,20 +120,51 @@ export function normalizeRouteDetail(response) {
     startRoute: {
       id: firstStop?.id ?? '',
       name: firstStop?.name || base.startLocation || '',
+      landmark: firstStop?.landmark ?? '',
+      zone: firstStop?.zone ?? '',
       latitude: firstStop?.latitude ?? startCoordinates.lat ?? '',
       longitude: firstStop?.longitude ?? startCoordinates.lng ?? '',
     },
     endRoute: {
       id: lastStop?.id ?? '',
       name: lastStop?.name || base.lastLocation || '',
+      landmark: lastStop?.landmark ?? '',
+      zone: lastStop?.zone ?? '',
       latitude: lastStop?.latitude ?? endCoordinates.lat ?? '',
       longitude: lastStop?.longitude ?? endCoordinates.lng ?? '',
     },
     intermediateStops: intermediateStops.map((stop) => ({
       id: stop.id,
       name: stop.name,
+      landmark: stop.landmark ?? '',
+      zone: stop.zone ?? '',
       latitude: stop.latitude ?? '',
       longitude: stop.longitude ?? '',
     })),
+  };
+}
+
+export function normalizeStopItem(raw = {}) {
+  return {
+    id: raw.id ?? '',
+    name: raw.name ?? '',
+    landmark: raw.landmark ?? '',
+    zone: raw.zone ?? '',
+    latitude: numberOrNull(raw.latitude),
+    longitude: numberOrNull(raw.longitude),
+    routesCount: Number(raw.routes_count) || 0,
+  };
+}
+
+export function normalizeStopList(response) {
+  const data = response?.data ?? {};
+  return {
+    stops: Array.isArray(data.stops) ? data.stops.map(normalizeStopItem) : [],
+    pagination: data.pagination ?? {
+      current_page: 1,
+      total_pages: 1,
+      total_items: 0,
+      items_per_page: 20,
+    },
   };
 }

@@ -4,7 +4,7 @@ import react from '@vitejs/plugin-react';
 import tailwindcss from '@tailwindcss/vite';
 
 // Same fallback as src/config/app/env.config.js
-const DEV_FALLBACK_API_URL = 'https://earlyshuttle.com/api/v1';
+const DEV_FALLBACK_API_URL = 'https://uat.earlyshuttle.com/api/v1';
 
 export default defineConfig(({ mode }) => {
   const env = loadEnv(mode, process.cwd(), 'VITE_');

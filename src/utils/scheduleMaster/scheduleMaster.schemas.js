@@ -1,3 +1,4 @@
+import { format } from 'date-fns';
 import { z } from 'zod';
 import { SCHEDULE_DAYS } from '@/config/scheduleMaster/scheduleMaster.config';
 
@@ -44,6 +45,15 @@ export const scheduleSchema = z.object({
   start_time: timeField('Start time'),
   reach_time: timeField('Reach time'),
   fare: fareField,
+  effective_date: z
+    .string()
+    .trim()
+    .min(1, 'Effective from date is required.')
+    .refine(
+      (val) => val >= format(new Date(), 'yyyy-MM-dd'),
+      'Effective from date cannot be in the past.',
+    ),
+  changed_by: z.string().trim().min(1, 'Changed by is required.'),
   operating_days: z
     .array(z.enum(SCHEDULE_DAYS))
     .min(1, 'Select at least one operating day.'),
@@ -64,6 +74,8 @@ export function buildCreateSchedulePayload(values) {
     route_id: values.route_id.trim(),
     driver_id: values.driver_id.trim(),
     vehicle_id: values.vehicle_id.trim(),
+    effective_date: values.effective_date?.trim() ?? '',
+    changed_by: values.changed_by?.trim() ?? '',
     start_time: ensureSeconds(values.start_time),
     reach_time: ensureSeconds(values.reach_time),
     fare: Number(values.fare),
@@ -77,9 +89,5 @@ export function buildCreateSchedulePayload(values) {
 }
 
 export function buildEditSchedulePayload(values) {
-  return {
-    ...buildCreateSchedulePayload(values),
-    effective_date: '',
-    changed_by: '',
-  };
+  return buildCreateSchedulePayload(values);
 }
