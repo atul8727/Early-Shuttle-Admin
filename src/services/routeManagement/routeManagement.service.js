@@ -20,7 +20,7 @@ export const routeManagementService = {
       headers: JSON_HEADERS,
       ...options,
     }),
-  create: (data) => apiClient.post(API_ENDPOINTS.routes.list, data),
+  create: (data) => apiClient.post(API_ENDPOINTS.routes.create, data),
   update: (routeId, data) => apiClient.put(API_ENDPOINTS.routes.detail(routeId), data),
   export: (options) =>
     apiClient.get(API_ENDPOINTS.routes.export, {

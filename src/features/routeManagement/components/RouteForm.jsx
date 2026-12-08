@@ -1,38 +1,104 @@
+import {
+  DndContext,
+  KeyboardSensor,
+  PointerSensor,
+  closestCenter,
+  useSensor,
+  useSensors,
+} from '@dnd-kit/core';
+import {
+  SortableContext,
+  rectSortingStrategy,
+  sortableKeyboardCoordinates,
+  useSortable,
+} from '@dnd-kit/sortable';
+import { CSS } from '@dnd-kit/utilities';
 import { zodResolver } from '@hookform/resolvers/zod';
 import {
   Building2,
   Clock,
-  Compass,
+  GripVertical,
   Hash,
-  MapPin,
+  Info,
   Navigation,
   Plus,
   Route as RouteIcon,
   X,
   XCircle,
 } from 'lucide-react';
-import { useEffect, useState } from 'react';
-import { useFieldArray, useForm, useWatch } from 'react-hook-form';
+import { useEffect, useMemo, useState } from 'react';
+import { Controller, useFieldArray, useForm, useWatch } from 'react-hook-form';
 import { FormField } from '@/components/forms/FormField';
 import { Button } from '@/components/ui/Button';
 import { Card, CardContent } from '@/components/ui/Card';
 import { ConfirmAlertDialog } from '@/components/ui/ConfirmAlertDialog';
 import { Input } from '@/components/ui/Input';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/Select';
+import { Textarea } from '@/components/ui/Textarea';
+import { StopPicker } from '@/features/routeManagement/components/StopPicker';
+import { cn } from '@/lib/utils';
 import {
   buildCreateRoutePayload,
   buildEditRoutePayload,
   createRouteSchema,
   editRouteSchema,
+  getRouteStopIds,
 } from '@/utils/routeManagement/routeManagement.schemas';
 
 const MAX_STOPS = 40;
-const EMPTY_STOP = { id: '', name: '', latitude: '', longitude: '' };
+const EMPTY_STOP_SLOT = {
+  id: '',
+  name: '',
+  landmark: '',
+  zone: '',
+  latitude: '',
+  longitude: '',
+};
 
-function StopFieldsCard({ title, namePrefix, register, fieldErrors, onRemove }) {
+function toStopSlot(stop) {
+  if (!stop?.id) return { ...EMPTY_STOP_SLOT };
+  return {
+    id: stop.id,
+    name: stop.name ?? '',
+    landmark: stop.landmark ?? '',
+    zone: stop.zone ?? '',
+    latitude: stop.latitude ?? '',
+    longitude: stop.longitude ?? '',
+  };
+}
+
+function SortableStopCard({
+  fieldKey,
+  title,
+  control,
+  name,
+  error,
+  disabledStopIds,
+  onRemove,
+}) {
+  const {
+    attributes,
+    listeners,
+    setNodeRef,
+    transform,
+    transition,
+    isDragging,
+  } = useSortable({ id: fieldKey });
+
+  const style = {
+    transform: CSS.Transform.toString(transform),
+    transition,
+  };
+
   return (
-    <div className="relative rounded-card border border-border bg-muted/25 p-4">
-      <input type="hidden" {...register(`${namePrefix}.id`)} />
+    <div
+      ref={setNodeRef}
+      style={style}
+      className={cn(
+        'relative rounded-card border border-border bg-muted/25 p-4 transition-colors',
+        isDragging && 'z-20 border-primary bg-card opacity-90',
+      )}
+    >
       {onRemove ? (
         <button
           type="button"
@@ -44,41 +110,39 @@ function StopFieldsCard({ title, namePrefix, register, fieldErrors, onRemove }) 
         </button>
       ) : null}
 
-      <p className="mb-3 flex items-center gap-2 font-display text-sm font-semibold text-foreground">
-        <span className="size-2 rounded-full bg-primary" aria-hidden="true" />
-        {title}
-      </p>
+      <div className="mb-3 flex items-center justify-between gap-2">
+        <p className="flex items-center gap-2 font-display text-sm font-semibold text-foreground">
+          <span className="size-2 rounded-full bg-primary" aria-hidden="true" />
+          {title}
+        </p>
 
-      <div className="space-y-3">
-        <FormField error={fieldErrors?.name?.message}>
-          <Input
-            icon={MapPin}
-            placeholder="Enter stop name"
-            {...register(`${namePrefix}.name`)}
-          />
-        </FormField>
-
-        <div className="grid gap-3 sm:grid-cols-2">
-          <FormField label="Latitude" error={fieldErrors?.latitude?.message}>
-            <Input
-              icon={Compass}
-              type="number"
-              step="any"
-              placeholder="Latitude"
-              {...register(`${namePrefix}.latitude`)}
-            />
-          </FormField>
-          <FormField label="Longitude" error={fieldErrors?.longitude?.message}>
-            <Input
-              icon={Compass}
-              type="number"
-              step="any"
-              placeholder="Longitude"
-              {...register(`${namePrefix}.longitude`)}
-            />
-          </FormField>
-        </div>
+        <button
+          type="button"
+          aria-label={`Drag to reorder ${title}`}
+          title="Drag to reorder"
+          className="cursor-grab touch-none rounded p-1 text-muted-foreground transition-colors hover:bg-muted hover:text-foreground active:cursor-grabbing"
+          {...attributes}
+          {...listeners}
+        >
+          <GripVertical className="size-4" />
+        </button>
       </div>
+
+      <Controller
+        control={control}
+        name={name}
+        render={({ field }) => (
+          <FormField error={error}>
+            <StopPicker
+              value={field.value}
+              onChange={field.onChange}
+              placeholder="Search and select stop"
+              error={error}
+              disabledStopIds={disabledStopIds}
+            />
+          </FormField>
+        )}
+      />
     </div>
   );
 }
@@ -91,6 +155,14 @@ export function RouteForm({ mode = 'create', route, metadata, onSubmit, submitti
 
   const [removeIndex, setRemoveIndex] = useState(null);
 
+  const initialStopIds = useMemo(() => {
+    if (!editing || !route) return [];
+    const startId = route.startRoute?.id;
+    const midIds = (route.intermediateStops ?? []).map((s) => s.id).filter(Boolean);
+    const endId = route.endRoute?.id;
+    return [startId, ...midIds, endId].filter(Boolean);
+  }, [editing, route]);
+
   const form = useForm({
     resolver: zodResolver(editing ? editRouteSchema : createRouteSchema),
     defaultValues: {
@@ -98,10 +170,11 @@ export function RouteForm({ mode = 'create', route, metadata, onSubmit, submitti
       route_code: metadata?.nextRouteCode ?? '',
       distance: '',
       estimated_duration_minutes: '',
+      description: '',
       organization_id: '',
-      start_route: { ...EMPTY_STOP },
-      end_route: { ...EMPTY_STOP },
-      stops: [{ ...EMPTY_STOP }],
+      start_route: { ...EMPTY_STOP_SLOT },
+      end_route: { ...EMPTY_STOP_SLOT },
+      stops: [{ ...EMPTY_STOP_SLOT }],
     },
   });
 
@@ -114,10 +187,16 @@ export function RouteForm({ mode = 'create', route, metadata, onSubmit, submitti
     formState: { errors },
   } = form;
 
-  const { fields, append, remove } = useFieldArray({
+  const { fields, append, remove, move } = useFieldArray({
     control,
     name: 'stops',
+    keyName: 'fieldKey',
   });
+
+  const sensors = useSensors(
+    useSensor(PointerSensor, { activationConstraint: { distance: 5 } }),
+    useSensor(KeyboardSensor, { coordinateGetter: sortableKeyboardCoordinates }),
+  );
 
   useEffect(() => {
     if (!editing && metadata?.nextRouteCode !== null && metadata?.nextRouteCode !== undefined) {
@@ -131,30 +210,67 @@ export function RouteForm({ mode = 'create', route, metadata, onSubmit, submitti
         route.estimatedDuration !== null && route.estimatedDuration !== undefined
           ? Number((route.estimatedDuration / 60).toFixed(2))
           : '';
+      const mappedIntermediate = (route.intermediateStops ?? []).map(toStopSlot);
+
       reset({
         route_type:
           route.routeType && route.routeType !== 'N/A' ? route.routeType : defaultRouteType,
         route_code: route.routeCode ?? '',
         distance: route.distance ?? '',
         estimated_duration_minutes: durationMinutes,
+        description: route.description ?? '',
         organization_id: route.organizationId ?? '',
-        start_route: route.startRoute ?? { ...EMPTY_STOP },
-        end_route: route.endRoute ?? { ...EMPTY_STOP },
-        stops:
-          route.intermediateStops?.length > 0
-            ? route.intermediateStops
-            : [{ ...EMPTY_STOP }],
+        start_route: toStopSlot(route.startRoute),
+        end_route: toStopSlot(route.endRoute),
+        stops: mappedIntermediate,
       });
     }
   }, [defaultRouteType, editing, reset, route]);
 
   const routeType = useWatch({ control, name: 'route_type' });
   const organizationId = useWatch({ control, name: 'organization_id' });
+  const watchedStart = useWatch({ control, name: 'start_route' });
+  const watchedEnd = useWatch({ control, name: 'end_route' });
   const watchedStops = useWatch({ control, name: 'stops' });
 
+  const allSelectedStopIds = useMemo(
+    () =>
+      [
+        watchedStart?.id,
+        ...(watchedStops ?? []).map((stop) => stop?.id),
+        watchedEnd?.id,
+      ].filter(Boolean),
+    [watchedEnd?.id, watchedStart?.id, watchedStops],
+  );
+
+  const stopsChangedInEdit = useMemo(() => {
+    if (!editing) return false;
+    const currentIds = getRouteStopIds({
+      start_route: watchedStart,
+      stops: watchedStops,
+      end_route: watchedEnd,
+    });
+    return (
+      currentIds.length !== initialStopIds.length ||
+      currentIds.some((id, index) => id !== initialStopIds[index])
+    );
+  }, [editing, initialStopIds, watchedEnd, watchedStart, watchedStops]);
+
+  const handleDragEnd = (event) => {
+    const { active, over } = event;
+    if (!over || active.id === over.id) return;
+    const oldIndex = fields.findIndex((item) => item.fieldKey === active.id);
+    const newIndex = fields.findIndex((item) => item.fieldKey === over.id);
+    if (oldIndex !== -1 && newIndex !== -1) {
+      move(oldIndex, newIndex);
+    }
+  };
+
   const handleFormSubmit = (values) => {
-    const buildPayload = editing ? buildEditRoutePayload : buildCreateRoutePayload;
-    onSubmit(buildPayload(values));
+    const payload = editing
+      ? buildEditRoutePayload(values, initialStopIds)
+      : buildCreateRoutePayload(values);
+    onSubmit(payload);
   };
 
   const confirmRemoveStop = () => {
@@ -168,7 +284,7 @@ export function RouteForm({ mode = 'create', route, metadata, onSubmit, submitti
   return (
     <form onSubmit={handleSubmit(handleFormSubmit)} noValidate className="space-y-5">
       <Card>
-        <CardContent className="p-5 sm:p-6">
+        <CardContent className="space-y-4 p-5 sm:p-6">
           <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-4">
             <FormField label="Type" required error={errors.route_type?.message}>
               <Select
@@ -191,7 +307,11 @@ export function RouteForm({ mode = 'create', route, metadata, onSubmit, submitti
               </Select>
             </FormField>
 
-            <FormField label="Distance" required error={errors.distance?.message}>
+            <FormField
+              label="Distance (Optional)"
+              hint="Auto-calculated if left blank."
+              error={errors.distance?.message}
+            >
               <Input
                 icon={Navigation}
                 suffix="KM"
@@ -263,49 +383,119 @@ export function RouteForm({ mode = 'create', route, metadata, onSubmit, submitti
               </FormField>
             ) : null}
           </div>
+
+          <FormField label="Description (Optional)" error={errors.description?.message}>
+            <Textarea
+              rows={2}
+              placeholder="Enter route description (optional)"
+              {...register('description')}
+            />
+          </FormField>
         </CardContent>
       </Card>
 
       <Card>
         <CardContent className="grid gap-4 p-5 sm:p-6 md:grid-cols-2">
-          <StopFieldsCard
-            title="First Stop"
-            namePrefix="start_route"
-            register={register}
-            fieldErrors={errors.start_route}
-          />
-          <StopFieldsCard
-            title="Last Stop"
-            namePrefix="end_route"
-            register={register}
-            fieldErrors={errors.end_route}
-          />
+          <div className="rounded-card border border-border bg-muted/25 p-4">
+            <p className="mb-3 flex items-center gap-2 font-display text-sm font-semibold text-foreground">
+              <span className="size-2 rounded-full bg-primary" aria-hidden="true" />
+              First Stop
+            </p>
+            <Controller
+              control={control}
+              name="start_route"
+              render={({ field }) => (
+                <FormField error={errors.start_route?.message || errors.start_route?.id?.message}>
+                  <StopPicker
+                    value={field.value}
+                    onChange={field.onChange}
+                    placeholder="Search and select first stop"
+                    error={errors.start_route?.message || errors.start_route?.id?.message}
+                    disabledStopIds={allSelectedStopIds}
+                  />
+                </FormField>
+              )}
+            />
+          </div>
+
+          <div className="rounded-card border border-border bg-muted/25 p-4">
+            <p className="mb-3 flex items-center gap-2 font-display text-sm font-semibold text-foreground">
+              <span className="size-2 rounded-full bg-primary" aria-hidden="true" />
+              Last Stop
+            </p>
+            <Controller
+              control={control}
+              name="end_route"
+              render={({ field }) => (
+                <FormField error={errors.end_route?.message || errors.end_route?.id?.message}>
+                  <StopPicker
+                    value={field.value}
+                    onChange={field.onChange}
+                    placeholder="Search and select last stop"
+                    error={errors.end_route?.message || errors.end_route?.id?.message}
+                    disabledStopIds={allSelectedStopIds}
+                  />
+                </FormField>
+              )}
+            />
+          </div>
         </CardContent>
       </Card>
 
       <Card>
         <CardContent className="space-y-4 p-5 sm:p-6">
           <div className="flex flex-wrap items-center justify-between gap-2">
-            <h2 className="font-display text-base font-semibold text-foreground">
-              Intermediate Stops
-            </h2>
+            <div>
+              <h2 className="font-display text-base font-semibold text-foreground">
+                Intermediate Stops
+              </h2>
+              <p className="text-xs text-muted-foreground">
+                Search existing stops or create new ones. Drag the handle to reorder stops.
+              </p>
+            </div>
             <span className="text-xs font-medium text-muted-foreground">
               {fields.length} / {MAX_STOPS} stops
             </span>
           </div>
 
-          <div className="grid gap-4 md:grid-cols-2">
-            {fields.map((field, index) => (
-              <StopFieldsCard
-                key={field.id}
-                title={`Stop-${index + 1}`}
-                namePrefix={`stops.${index}`}
-                register={register}
-                fieldErrors={errors.stops?.[index]}
-                onRemove={fields.length > 1 ? () => setRemoveIndex(index) : undefined}
-              />
-            ))}
-          </div>
+          {stopsChangedInEdit ? (
+            <div className="flex items-start gap-2.5 rounded-control border border-info/35 bg-info/10 px-3.5 py-2.5 text-xs text-foreground">
+              <Info className="mt-0.5 size-4 shrink-0 text-info" />
+              <span>
+                Naye stop ki schedule timing nahi hogi, Schedule Master se alag bharni padegi.
+              </span>
+            </div>
+          ) : null}
+
+          <DndContext
+            sensors={sensors}
+            collisionDetection={closestCenter}
+            onDragEnd={handleDragEnd}
+          >
+            <SortableContext
+              items={fields.map((item) => item.fieldKey)}
+              strategy={rectSortingStrategy}
+            >
+              <div className="grid gap-4 md:grid-cols-2">
+                {fields.map((field, index) => {
+                  const stopError =
+                    errors.stops?.[index]?.message || errors.stops?.[index]?.id?.message;
+                  return (
+                    <SortableStopCard
+                      key={field.fieldKey}
+                      fieldKey={field.fieldKey}
+                      title={`Stop-${index + 1}`}
+                      control={control}
+                      name={`stops.${index}`}
+                      error={stopError}
+                      disabledStopIds={allSelectedStopIds}
+                      onRemove={() => setRemoveIndex(index)}
+                    />
+                  );
+                })}
+              </div>
+            </SortableContext>
+          </DndContext>
 
           {errors.stops?.message ? (
             <p role="alert" className="text-[0.8125rem] font-medium text-destructive">
@@ -318,7 +508,7 @@ export function RouteForm({ mode = 'create', route, metadata, onSubmit, submitti
               type="button"
               variant="primary"
               disabled={fields.length >= MAX_STOPS}
-              onClick={() => append({ ...EMPTY_STOP })}
+              onClick={() => append({ ...EMPTY_STOP_SLOT })}
             >
               <Plus />
               Add More
@@ -327,9 +517,15 @@ export function RouteForm({ mode = 'create', route, metadata, onSubmit, submitti
         </CardContent>
       </Card>
 
-      <div className="flex flex-wrap gap-3">
-        <Button type="submit" loading={submitting} className="min-w-36 font-bold">
-          {editing ? 'Save changes' : 'Create Route'}
+      <div className="flex items-center gap-3">
+        <Button type="submit" loading={submitting}>
+          {submitting
+            ? editing
+              ? 'Saving...'
+              : 'Creating...'
+            : editing
+              ? 'Save changes'
+              : 'Create Route'}
         </Button>
       </div>
 
@@ -342,12 +538,18 @@ export function RouteForm({ mode = 'create', route, metadata, onSubmit, submitti
         icon={XCircle}
         details={
           removingStopName
-            ? [{ label: `Stop-${(removeIndex ?? 0) + 1}`, value: removingStopName }]
-            : []
+            ? [
+                {
+                  label: 'Stop',
+                  value: `${removingStopName} (Stop-${(removeIndex ?? 0) + 1})`,
+                },
+              ]
+            : undefined
         }
-        title="Remove Stops"
-        description="Are you sure you want to remove this stop?"
-        confirmLabel="Confirm"
+        title="Are you sure you want to"
+        highlightText="Remove Stops?"
+        description="This will remove the stop from the route list."
+        confirmLabel="Remove"
         cancelLabel="Cancel"
         onConfirm={confirmRemoveStop}
       />
