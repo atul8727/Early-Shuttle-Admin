@@ -1,5 +1,5 @@
 import { format } from 'date-fns';
-import { Calendar, Download, RotateCcw, Ticket } from 'lucide-react';
+import { Calendar, Download, Pencil, RotateCcw, Ticket } from 'lucide-react';
 import { useDeferredValue, useMemo, useState } from 'react';
 import { toast } from 'sonner';
 import { DataTable } from '@/components/data-display/DataTable';
@@ -16,6 +16,7 @@ import {
   PASS_PAGE_SIZE,
   PURCHASED_PASS_STATUS_OPTIONS,
 } from '@/config/passes/passes.config';
+import { PurchasedPassEditDialog } from '@/features/passes/components/PurchasedPassEditDialog';
 import { RoutesCell } from '@/features/passes/components/RoutesCell';
 import { usePurchasedPasses } from '@/hooks/passes/usePurchasedPasses';
 import { downloadBlob, formatCurrency } from '@/lib/format';
@@ -43,6 +44,7 @@ export function PurchasedPassesPanel() {
   const [startDate, setStartDate] = useState('');
   const [endDate, setEndDate] = useState('');
   const [exporting, setExporting] = useState(false);
+  const [editTarget, setEditTarget] = useState(null);
   const deferredSearch = useDeferredValue(search);
 
   const query = useMemo(
@@ -165,15 +167,39 @@ export function PurchasedPassesPanel() {
       cell: (item) => formatPassDate(item.disabledAt, 'dd MMM yyyy', '-'),
     },
     {
+      key: 'autoRenewal',
+      header: 'Auto Renewal',
+      align: 'center',
+      className: 'whitespace-nowrap',
+      cell: (item) => (
+        <Badge variant={item.autoRenewalEnabled ? 'success' : 'neutral'}>
+          {item.autoRenewalEnabled ? 'True' : 'False'}
+        </Badge>
+      ),
+    },
+    {
       key: 'status',
       header: 'Status',
       className: 'whitespace-nowrap',
       cell: (item) => <Badge variant={getPurchasedStatusVariant(item.status)}>{item.status}</Badge>,
     },
+    {
+      key: 'actions',
+      header: 'Action',
+      align: 'right',
+      className: 'whitespace-nowrap',
+      cell: (item) => (
+        <Button type="button" size="sm" onClick={() => setEditTarget(item)}>
+          <Pencil />
+          Edit
+        </Button>
+      ),
+    },
   ];
 
   return (
-    <Card className="overflow-hidden">
+    <>
+      <Card className="overflow-hidden">
       <div className="flex flex-wrap items-center justify-between gap-4 border-b border-border px-4 py-4 sm:px-6">
         <div className="flex items-start gap-3">
           <span className="mt-0.5 flex size-9 shrink-0 items-center justify-center rounded-lg bg-primary-soft text-primary">
@@ -283,6 +309,17 @@ export function PurchasedPassesPanel() {
           onPageChange={setPage}
         />
       )}
-    </Card>
+      </Card>
+
+      <PurchasedPassEditDialog
+        key={editTarget?.id ?? 'closed'}
+        open={Boolean(editTarget)}
+        onOpenChange={(open) => {
+          if (!open) setEditTarget(null);
+        }}
+        purchasedPass={editTarget}
+        onSuccess={refresh}
+      />
+    </>
   );
 }

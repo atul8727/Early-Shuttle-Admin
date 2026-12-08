@@ -4,6 +4,16 @@ const numberOrNull = (value) => {
   return Number.isNaN(parsed) ? null : parsed;
 };
 
+const toBoolean = (value) => {
+  if (typeof value === 'boolean') return value;
+  if (typeof value === 'string') {
+    const lower = value.trim().toLowerCase();
+    if (lower === 'true' || lower === '1') return true;
+    if (lower === 'false' || lower === '0' || lower === '') return false;
+  }
+  return Boolean(value);
+};
+
 function normalizePagination(pagination = {}) {
   return {
     current_page: Number(pagination.currentPage ?? pagination.current_page) || 1,
@@ -107,10 +117,13 @@ export function normalizePurchasedPass(raw = {}) {
         : 'N/A',
     purchasedAt: raw.purchased_at ?? raw.purchased_date ?? null,
     validFrom: raw.valid_from ?? null,
-    expiresAt: raw.expires_at ?? null,
+    validUntil: raw.valid_until ?? raw.expires_at ?? null,
+    expiresAt: raw.expires_at ?? raw.valid_until ?? null,
     ridesUsed: Number(raw.rides_used) || 0,
     ridesRemaining: Number(raw.rides_remaining) || 0,
+    totalRides: numberOrNull(raw.total_rides),
     carryForwardedRides: Number(raw.carry_forwarded_rides) || 0,
+    autoRenewalEnabled: toBoolean(raw.auto_renewal_enabled),
     disabledAt: raw.disabled_at ?? null,
     status: raw.status ?? 'N/A',
     user: {
