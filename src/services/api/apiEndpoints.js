@@ -58,6 +58,7 @@ export const API_ENDPOINTS = {
     detail: (passId) => `/admin/pass/${passId}`,
     export: '/admin/pass/export',
     purchased: '/admin/pass/purchased',
+    purchasedDetail: (purchasedPassId) => `/admin/pass/purchased/${purchasedPassId}`,
     exportPurchased: '/admin/pass/purchased/export',
   },
   customPasses: {

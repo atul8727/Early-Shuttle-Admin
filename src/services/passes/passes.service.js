@@ -35,6 +35,9 @@ export const passesService = {
       ...options,
     }),
 
+  updatePurchased: (purchasedPassId, payload, options) =>
+    apiClient.put(API_ENDPOINTS.passes.purchasedDetail(purchasedPassId), payload, options),
+
   exportPurchased: (options) =>
     apiClient.get(API_ENDPOINTS.passes.exportPurchased, {
       responseType: 'blob',
