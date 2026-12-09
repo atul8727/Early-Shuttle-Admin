@@ -140,6 +140,13 @@ export function PurchasedPassesPanel() {
       cell: (item) => item.pass?.duration || 'N/A',
     },
     {
+      key: 'totalRides',
+      header: 'Total Rides',
+      align: 'center',
+      className: 'whitespace-nowrap font-medium text-foreground',
+      cell: (item) => item.totalRides ?? 'N/A',
+    },
+    {
       key: 'availed',
       header: 'Availed',
       align: 'center',
@@ -165,17 +172,6 @@ export function PurchasedPassesPanel() {
       header: 'Disabled At',
       className: 'whitespace-nowrap text-muted-foreground',
       cell: (item) => formatPassDate(item.disabledAt, 'dd MMM yyyy', '-'),
-    },
-    {
-      key: 'autoRenewal',
-      header: 'Auto Renewal',
-      align: 'center',
-      className: 'whitespace-nowrap',
-      cell: (item) => (
-        <Badge variant={item.autoRenewalEnabled ? 'success' : 'neutral'}>
-          {item.autoRenewalEnabled ? 'True' : 'False'}
-        </Badge>
-      ),
     },
     {
       key: 'status',

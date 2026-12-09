@@ -1,16 +1,6 @@
 import { env } from '@/config/app/env.config';
 import { STORAGE_KEYS } from '@/config/app/storageKeys';
 
-/**
- * Access token handling.
- *
- * The backend returns one access token in the response body (no refresh token, no httpOnly cookie),
- * so the browser has to hold it. To limit exposure:
- *  - it is cached in memory while the app runs,
- *  - it is persisted in sessionStorage by default, so it disappears when the tab/browser closes
- *    (set VITE_AUTH_STORAGE=local to stay signed in across browser restarts),
- *  - it is never written to the URL, Redux state or logs.
- */
 let memoryToken = null;
 
 const area = () => (env.authStorage === 'local' ? window.localStorage : window.sessionStorage);
@@ -77,3 +67,6 @@ export const tokenService = {
     return ms !== null && ms <= 0;
   },
 };
+
+
+

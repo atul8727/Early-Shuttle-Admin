@@ -14,7 +14,6 @@ import { ROUTE_MANAGEMENT_TABS } from '@/config/routeManagement/routeManagement.
 import { RoutesTab } from '@/features/routeManagement/components/RoutesTab';
 import { StopsTab } from '@/features/routeManagement/components/StopsTab';
 import { ROUTES } from '@/routes/routeConfig';
-
 export default function RouteManagementPage() {
   const [searchParams, setSearchParams] = useSearchParams();
   const [createStopOpen, setCreateStopOpen] = useState(false);

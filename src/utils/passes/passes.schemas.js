@@ -47,32 +47,36 @@ export function buildPassPayload(values) {
   };
 }
 
+function nonNegativeIntegerField(label) {
+  return z.preprocess(
+    (val) => (val === '' || val === null || val === undefined ? undefined : Number(val)),
+    z
+      .number({
+        error: (issue) =>
+          issue.input === undefined
+            ? `${label} is required.`
+            : 'Enter a valid number of rides.',
+      })
+      .refine(Number.isFinite, 'Enter a valid number of rides.')
+      .int(`${label} must be a whole number.`)
+      .min(0, `${label} cannot be negative.`),
+  );
+}
+
 export const updatePurchasedPassSchema = z.object({
   valid_until: z
     .string()
     .trim()
     .min(1, 'Valid until date is required.')
     .regex(/^\d{4}-\d{2}-\d{2}$/, 'Enter a valid date (YYYY-MM-DD).'),
-  rides_remaining: z.preprocess(
-    (val) => (val === '' || val === null || val === undefined ? undefined : Number(val)),
-    z
-      .number({
-        error: (issue) =>
-          issue.input === undefined
-            ? 'Remaining rides is required.'
-            : 'Enter a valid number of rides.',
-      })
-      .refine(Number.isFinite, 'Enter a valid number of rides.')
-      .int('Remaining rides must be a whole number.')
-      .min(0, 'Remaining rides cannot be negative.'),
-  ),
-  auto_renewal_enabled: z.boolean(),
+  total_rides: nonNegativeIntegerField('Total rides'),
+  rides_remaining: nonNegativeIntegerField('Remaining rides'),
 });
 
 export function buildUpdatePurchasedPassPayload(values) {
   return {
     valid_until: `${values.valid_until.trim()}T23:59:59+05:30`,
+    total_rides: Number(values.total_rides),
     rides_remaining: Number(values.rides_remaining),
-    auto_renewal_enabled: Boolean(values.auto_renewal_enabled),
   };
 }
