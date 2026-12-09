@@ -2,7 +2,7 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import { format } from 'date-fns';
 import { Calendar, Hash, TicketCheck } from 'lucide-react';
 import { useEffect, useState } from 'react';
-import { useForm, useWatch } from 'react-hook-form';
+import { useForm } from 'react-hook-form';
 import { toast } from 'sonner';
 import { FormField } from '@/components/forms/FormField';
 import { Badge } from '@/components/ui/Badge';
@@ -16,7 +16,6 @@ import {
   DialogTitle,
 } from '@/components/ui/Dialog';
 import { Input } from '@/components/ui/Input';
-import { Switch } from '@/components/ui/Switch';
 import { getErrorMessage } from '@/services/api/apiError';
 import { passesService } from '@/services/passes/passes.service';
 import {
@@ -43,9 +42,7 @@ export function PurchasedPassEditDialog({
   const [submitting, setSubmitting] = useState(false);
 
   const {
-    control,
     register,
-    setValue,
     reset,
     handleSubmit,
     formState: { errors },
@@ -53,11 +50,14 @@ export function PurchasedPassEditDialog({
     resolver: zodResolver(updatePurchasedPassSchema),
     defaultValues: {
       valid_until: toDateInputValue(purchasedPass?.validUntil || purchasedPass?.expiresAt),
+      total_rides:
+        purchasedPass?.totalRides !== undefined && purchasedPass?.totalRides !== null
+          ? String(purchasedPass.totalRides)
+          : '0',
       rides_remaining:
         purchasedPass?.ridesRemaining !== undefined && purchasedPass?.ridesRemaining !== null
           ? String(purchasedPass.ridesRemaining)
           : '0',
-      auto_renewal_enabled: Boolean(purchasedPass?.autoRenewalEnabled),
     },
   });
 
@@ -65,16 +65,17 @@ export function PurchasedPassEditDialog({
     if (open && purchasedPass) {
       reset({
         valid_until: toDateInputValue(purchasedPass.validUntil || purchasedPass.expiresAt),
+        total_rides:
+          purchasedPass.totalRides !== undefined && purchasedPass.totalRides !== null
+            ? String(purchasedPass.totalRides)
+            : '0',
         rides_remaining:
           purchasedPass.ridesRemaining !== undefined && purchasedPass.ridesRemaining !== null
             ? String(purchasedPass.ridesRemaining)
             : '0',
-        auto_renewal_enabled: Boolean(purchasedPass.autoRenewalEnabled),
       });
     }
   }, [open, purchasedPass, reset]);
-
-  const autoRenewalEnabled = Boolean(useWatch({ control, name: 'auto_renewal_enabled' }));
 
   const onSubmit = async (values) => {
     if (!purchasedPass?.id) return;
@@ -108,7 +109,7 @@ export function PurchasedPassEditDialog({
             <div>
               <DialogTitle>Edit Purchased Pass</DialogTitle>
               <DialogDescription>
-                Update pass validity date, remaining rides, and auto-renewal status.
+                Update pass validity date, total rides, and remaining rides.
               </DialogDescription>
             </div>
           </div>
@@ -145,46 +146,40 @@ export function PurchasedPassEditDialog({
             />
           </FormField>
 
-          <FormField
-            label="Remaining Rides"
-            required
-            error={errors.rides_remaining?.message}
-          >
-            <Input
-              icon={Hash}
-              iconClassName="text-primary"
-              type="number"
-              min={0}
-              step={1}
-              placeholder="Enter remaining rides"
-              disabled={submitting}
-              {...register('rides_remaining')}
-            />
-          </FormField>
-
-          <div className="flex items-center justify-between gap-4 rounded-control border border-border bg-muted/20 px-4 py-3">
-            <div>
-              <p className="text-sm font-semibold text-foreground">Auto Renewal Enabled</p>
-              <p className="text-xs text-muted-foreground">
-                Automatically renew this pass upon expiry.
-              </p>
-            </div>
-            <div className="flex items-center gap-2.5">
-              <Badge variant={autoRenewalEnabled ? 'success' : 'neutral'}>
-                {autoRenewalEnabled ? 'ON' : 'OFF'}
-              </Badge>
-              <Switch
-                checked={autoRenewalEnabled}
-                onCheckedChange={(checked) =>
-                  setValue('auto_renewal_enabled', Boolean(checked), {
-                    shouldValidate: true,
-                    shouldDirty: true,
-                  })
-                }
+          <div className="grid gap-4 sm:grid-cols-2">
+            <FormField
+              label="Total Rides"
+              required
+              error={errors.total_rides?.message}
+            >
+              <Input
+                icon={Hash}
+                iconClassName="text-primary"
+                type="number"
+                min={0}
+                step={1}
+                placeholder="Enter total rides"
                 disabled={submitting}
-                aria-label="Auto renewal enabled"
+                {...register('total_rides')}
               />
-            </div>
+            </FormField>
+
+            <FormField
+              label="Remaining Rides"
+              required
+              error={errors.rides_remaining?.message}
+            >
+              <Input
+                icon={Hash}
+                iconClassName="text-primary"
+                type="number"
+                min={0}
+                step={1}
+                placeholder="Enter remaining rides"
+                disabled={submitting}
+                {...register('rides_remaining')}
+              />
+            </FormField>
           </div>
 
           <DialogFooter>
