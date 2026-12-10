@@ -11,6 +11,7 @@ import {
 } from 'lucide-react';
 import { useDeferredValue, useMemo, useRef, useState } from 'react';
 import { toast } from 'sonner';
+import { Can } from '@/components/common/Can';
 import { DataTable } from '@/components/data-display/DataTable';
 import { Pagination } from '@/components/data-display/Pagination';
 import { TableToolbar } from '@/components/data-display/TableToolbar';
@@ -32,6 +33,7 @@ import {
   FREE_RIDE_TEMPLATE_CSV,
   PRE_BOOKING_RESULT_STATUS_OPTIONS,
 } from '@/config/bulkBooking/bulkBooking.config';
+import { PERMISSIONS } from '@/config/permissions/permissions.config';
 import { downloadBlob, formatNumber } from '@/lib/format';
 import { cn } from '@/lib/utils';
 import {
@@ -46,6 +48,9 @@ import { formatFileSize, validateFreeRideFile } from '@/utils/bulkBooking/bulkBo
 function resolveBulkErrorMessage(error) {
   if (typeof error?.data?.message === 'string' && error.data.message.trim()) {
     return error.data.message;
+  }
+  if (error?.isForbidden && error?.message) {
+    return error.message;
   }
   if (error?.isNetworkError && error?.message) {
     return error.message;
@@ -340,16 +345,18 @@ export function BulkFreeRidePanel() {
                 Clear All
               </Button>
             ) : null}
-            <Button
-              type="button"
-              variant="primary"
-              loading={uploading}
-              disabled={!file || uploading}
-              onClick={handleUpload}
-            >
-              <Upload />
-              {uploading ? 'Uploading...' : 'Upload & Assign Free Rides'}
-            </Button>
+            <Can permission={PERMISSIONS.FREE_RIDE_ASSIGN}>
+              <Button
+                type="button"
+                variant="primary"
+                loading={uploading}
+                disabled={!file || uploading}
+                onClick={handleUpload}
+              >
+                <Upload />
+                {uploading ? 'Uploading...' : 'Upload & Assign Free Rides'}
+              </Button>
+            </Can>
           </div>
         </CardContent>
       </Card>

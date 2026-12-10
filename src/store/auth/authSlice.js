@@ -17,6 +17,8 @@ export function getInitialAuthState() {
   return {
     status: hasValidToken ? 'checking' : 'unauthenticated',
     user: null,
+    isSuperAdmin: false,
+    permissions: [],
     bootError: null,
     sessionExpired: false,
     loginPending: false,
@@ -68,6 +70,8 @@ const authSlice = createSlice({
       tokenService.clear();
       state.status = 'unauthenticated';
       state.user = null;
+      state.isSuperAdmin = false;
+      state.permissions = [];
       state.sessionExpired = true;
     },
     clearLoginError(state) {
@@ -79,19 +83,33 @@ const authSlice = createSlice({
   },
   extraReducers: (builder) => {
     builder
-      .addCase(fetchProfile.pending, (state) => {
-        state.status = 'checking';
-        state.bootError = null;
+      .addCase(fetchProfile.pending, (state, action) => {
+        const isBackground = Boolean(action.meta.arg?.background);
+        if (!isBackground && state.status !== 'authenticated') {
+          state.status = 'checking';
+          state.bootError = null;
+        }
       })
       .addCase(fetchProfile.fulfilled, (state, action) => {
         state.status = 'authenticated';
         state.user = action.payload;
+        state.isSuperAdmin = Boolean(action.payload?.is_super_admin);
+        state.permissions = Array.isArray(action.payload?.permissions)
+          ? action.payload.permissions
+          : [];
       })
       .addCase(fetchProfile.rejected, (state, action) => {
         if (action.payload?.status === 401) {
           // sessionExpired() already ran through the unauthorized handler
           state.status = 'unauthenticated';
+          state.user = null;
+          state.isSuperAdmin = false;
+          state.permissions = [];
           tokenService.clear();
+          return;
+        }
+        const isBackground = Boolean(action.meta.arg?.background);
+        if (isBackground && state.status === 'authenticated') {
           return;
         }
         state.status = 'error';
@@ -106,6 +124,10 @@ const authSlice = createSlice({
         state.loginPending = false;
         state.status = 'authenticated';
         state.user = action.payload;
+        state.isSuperAdmin = Boolean(action.payload?.is_super_admin);
+        state.permissions = Array.isArray(action.payload?.permissions)
+          ? action.payload.permissions
+          : [];
       })
       .addCase(login.rejected, (state, action) => {
         state.loginPending = false;

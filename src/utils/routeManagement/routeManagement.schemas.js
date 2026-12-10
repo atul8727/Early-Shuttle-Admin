@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { STOP_TYPES } from '@/config/routeManagement/routeManagement.config';
 
 const requiredNumber = (label, { min, max, positive, integer } = {}) =>
   z.preprocess(
@@ -37,19 +38,39 @@ const optionalPositiveNumber = (label) =>
       .optional(),
   );
 
-export const stopFormSchema = z.object({
+const baseStopFields = {
   name: z.string().trim().min(2, 'Stop name must be at least 2 characters.'),
   latitude: requiredNumber('Latitude', { min: -90, max: 90 }),
   longitude: requiredNumber('Longitude', { min: -180, max: 180 }),
   landmark: z.string().trim().optional(),
   zone: z.string().trim().optional(),
+};
+
+export const createStopSchema = z.object({
+  ...baseStopFields,
+  stop_type: z.enum([STOP_TYPES.PICKUP, STOP_TYPES.DROP], {
+    error: () => 'Stop type is required',
+  }),
 });
 
-export const createStopSchema = stopFormSchema;
+export const editStopSchema = z.object({
+  ...baseStopFields,
+  stop_type: z.preprocess(
+    (val) => (val === '' || val === null || val === undefined ? undefined : val),
+    z
+      .enum([STOP_TYPES.PICKUP, STOP_TYPES.DROP], {
+        error: () => 'Select a valid stop type.',
+      })
+      .optional(),
+  ),
+});
+
+export const stopFormSchema = createStopSchema;
 
 export function buildCreateStopPayload(values) {
   const payload = {
     name: values.name.trim(),
+    stop_type: String(values.stop_type).toUpperCase(),
     latitude: Number(values.latitude),
     longitude: Number(values.longitude),
   };
@@ -68,6 +89,12 @@ export function buildUpdateStopPayload(values, initialStop = {}) {
   const nextName = values.name.trim();
   if (nextName !== String(initialStop.name ?? '').trim()) {
     payload.name = nextName;
+  }
+
+  const nextStopType = values.stop_type ? String(values.stop_type).toUpperCase() : '';
+  const prevStopType = initialStop.stopType ? String(initialStop.stopType).toUpperCase() : '';
+  if (nextStopType && nextStopType !== prevStopType) {
+    payload.stop_type = nextStopType;
   }
 
   const nextLandmark = values.landmark?.trim() ?? '';
@@ -96,6 +123,7 @@ const selectedStopSchema = z
   .object({
     id: z.string().trim().min(1, 'Please select a stop.'),
     name: z.string().optional(),
+    stopType: z.string().optional(),
     landmark: z.string().optional(),
     zone: z.string().optional(),
     latitude: z.union([z.number(), z.string()]).optional(),

@@ -10,6 +10,7 @@ import {
   UserCheck,
 } from 'lucide-react';
 import { Link, useParams } from 'react-router';
+import { Can } from '@/components/common/Can';
 import { PageContainer } from '@/components/common/PageContainer';
 import { PageHeader } from '@/components/common/PageHeader';
 import { ErrorState } from '@/components/feedback/ErrorState';
@@ -18,6 +19,7 @@ import { Badge } from '@/components/ui/Badge';
 import { Button } from '@/components/ui/Button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/Card';
 import { CopyableText } from '@/components/ui/CopyableText';
+import { PERMISSIONS } from '@/config/permissions/permissions.config';
 import { useSchedule } from '@/hooks/scheduleMaster/useSchedule';
 import { formatCurrency } from '@/lib/format';
 
@@ -60,12 +62,14 @@ export default function ScheduleDetailPage() {
                 Back to schedules
               </Link>
             </Button>
-            <Button asChild>
-              <Link to={`/schedules/${effectiveRouteId}/${schedule.id}/edit`}>
-                <Pencil />
-                Edit Schedule
-              </Link>
-            </Button>
+            <Can permission={PERMISSIONS.SCHEDULE_UPDATE}>
+              <Button asChild>
+                <Link to={`/schedules/${effectiveRouteId}/${schedule.id}/edit`}>
+                  <Pencil />
+                  Edit Schedule
+                </Link>
+              </Button>
+            </Can>
           </>
         }
       />

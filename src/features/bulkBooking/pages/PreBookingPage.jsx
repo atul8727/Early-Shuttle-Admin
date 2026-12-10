@@ -11,6 +11,7 @@ import {
 } from 'lucide-react';
 import { useDeferredValue, useMemo, useRef, useState } from 'react';
 import { toast } from 'sonner';
+import { Can } from '@/components/common/Can';
 import { PageContainer } from '@/components/common/PageContainer';
 import { PageHeader } from '@/components/common/PageHeader';
 import { DataTable } from '@/components/data-display/DataTable';
@@ -33,6 +34,7 @@ import {
   PRE_BOOKING_PAGE_SIZE,
   PRE_BOOKING_RESULT_STATUS_OPTIONS,
 } from '@/config/bulkBooking/bulkBooking.config';
+import { PERMISSIONS } from '@/config/permissions/permissions.config';
 import { downloadBlob, formatCurrency, formatNumber } from '@/lib/format';
 import { cn } from '@/lib/utils';
 import { getErrorMessage } from '@/services/api/apiError';
@@ -388,16 +390,18 @@ export default function PreBookingPage() {
                   Clear All
                 </Button>
               ) : null}
-              <Button
-                type="button"
-                variant="primary"
-                loading={uploading}
-                disabled={!file || uploading}
-                onClick={handleUpload}
-              >
-                <Upload />
-                {uploading ? 'Uploading...' : 'Upload & Pre-Book'}
-              </Button>
+              <Can permission={PERMISSIONS.PRE_BOOKING_CREATE}>
+                <Button
+                  type="button"
+                  variant="primary"
+                  loading={uploading}
+                  disabled={!file || uploading}
+                  onClick={handleUpload}
+                >
+                  <Upload />
+                  {uploading ? 'Uploading...' : 'Upload & Pre-Book'}
+                </Button>
+              </Can>
             </div>
           </div>
         </CardContent>

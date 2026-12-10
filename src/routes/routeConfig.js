@@ -50,6 +50,7 @@ export const ROUTES = {
   banners: '/banners',
   bannerCreate: '/banners/add-banner',
   notifications: '/notifications',
+  adminUsers: '/admin-users',
   unauthorized: '/unauthorized',
   uiKit: '/ui-kit',
 };
@@ -173,6 +174,7 @@ export const BannerCreatePage = lazy(
 export const NotificationManagementPage = lazy(
   () => import('@/features/notifications/pages/NotificationManagementPage'),
 );
+export const AdminUsersPage = lazy(() => import('@/features/adminUsers/pages/AdminUsersPage'));
 export const UiKitPage = lazy(() => import('@/features/ui-kit/pages/UiKitPage'));
 export const NotFoundPage = lazy(() => import('@/features/errors/pages/NotFoundPage'));
 export const UnauthorizedPage = lazy(() => import('@/features/errors/pages/UnauthorizedPage'));

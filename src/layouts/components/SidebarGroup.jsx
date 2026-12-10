@@ -1,7 +1,29 @@
+import { useSelector } from 'react-redux';
+import { canAccessNavItem } from '@/config/navigation/navigation.config';
 import { SidebarItem } from './SidebarItem';
 import { cn } from '@/lib/utils';
+import {
+  selectIsAuthenticated,
+  selectIsSuperAdmin,
+  selectPermissions,
+} from '@/store/auth/authSelectors';
 
 export function SidebarGroup({ group, collapsed, onNavigate, hideLabel = false }) {
+  const isAuthenticated = useSelector(selectIsAuthenticated);
+  const isSuperAdmin = useSelector(selectIsSuperAdmin);
+  const permissions = useSelector(selectPermissions);
+
+  if (!isAuthenticated) return null;
+
+  const access = { isSuperAdmin, permissions };
+  const visibleItems = group.items.filter((item) =>
+    item.children
+      ? item.children.some((child) => canAccessNavItem(child, access))
+      : canAccessNavItem(item, access),
+  );
+
+  if (visibleItems.length === 0) return null;
+
   return (
     <div
       role="group"
@@ -23,7 +45,7 @@ export function SidebarGroup({ group, collapsed, onNavigate, hideLabel = false }
           )}
         </>
       )}
-      {group.items.map((item) => (
+      {visibleItems.map((item) => (
         <SidebarItem key={item.id} item={item} collapsed={collapsed} onNavigate={onNavigate} />
       ))}
     </div>

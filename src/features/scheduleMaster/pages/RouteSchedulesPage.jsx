@@ -12,6 +12,7 @@ import {
 import { useDeferredValue, useMemo, useState } from 'react';
 import { Link, useParams } from 'react-router';
 import { toast } from 'sonner';
+import { Can } from '@/components/common/Can';
 import { PageContainer } from '@/components/common/PageContainer';
 import { PageHeader } from '@/components/common/PageHeader';
 import { DataTable } from '@/components/data-display/DataTable';
@@ -31,6 +32,7 @@ import {
   SCHEDULE_PAGE_SIZE,
   SCHEDULE_STATUS_OPTIONS,
 } from '@/config/scheduleMaster/scheduleMaster.config';
+import { PERMISSIONS } from '@/config/permissions/permissions.config';
 import { useRoute } from '@/hooks/routeManagement/useRoute';
 import { useViewScheduleMaster } from '@/hooks/scheduleMaster/useViewScheduleMaster';
 import { downloadBlob, formatCurrency } from '@/lib/format';
@@ -242,12 +244,14 @@ export default function RouteSchedulesPage() {
               View
             </Link>
           </Button>
-          <Button asChild size="sm">
-            <Link to={`/schedules/${routeId}/${schedule.id}/edit`}>
-              <Pencil />
-              Edit
-            </Link>
-          </Button>
+          <Can permission={PERMISSIONS.SCHEDULE_UPDATE}>
+            <Button asChild size="sm">
+              <Link to={`/schedules/${routeId}/${schedule.id}/edit`}>
+                <Pencil />
+                Edit
+              </Link>
+            </Button>
+          </Can>
         </div>
       ),
     },

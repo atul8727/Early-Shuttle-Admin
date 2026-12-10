@@ -49,6 +49,7 @@ const MAX_STOPS = 40;
 const EMPTY_STOP_SLOT = {
   id: '',
   name: '',
+  stopType: '',
   landmark: '',
   zone: '',
   latitude: '',
@@ -60,6 +61,7 @@ function toStopSlot(stop) {
   return {
     id: stop.id,
     name: stop.name ?? '',
+    stopType: stop.stopType ?? '',
     landmark: stop.landmark ?? '',
     zone: stop.zone ?? '',
     latitude: stop.latitude ?? '',

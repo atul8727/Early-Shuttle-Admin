@@ -37,6 +37,7 @@ function normalizeStop(raw = {}, index = 0) {
   return {
     id: raw.id ?? '',
     name: raw.name ?? '',
+    stopType: raw.stop_type ?? '',
     latitude: lat,
     longitude: lng,
     stopSequence,
@@ -120,6 +121,7 @@ export function normalizeRouteDetail(response) {
     startRoute: {
       id: firstStop?.id ?? '',
       name: firstStop?.name || base.startLocation || '',
+      stopType: firstStop?.stopType ?? '',
       landmark: firstStop?.landmark ?? '',
       zone: firstStop?.zone ?? '',
       latitude: firstStop?.latitude ?? startCoordinates.lat ?? '',
@@ -128,6 +130,7 @@ export function normalizeRouteDetail(response) {
     endRoute: {
       id: lastStop?.id ?? '',
       name: lastStop?.name || base.lastLocation || '',
+      stopType: lastStop?.stopType ?? '',
       landmark: lastStop?.landmark ?? '',
       zone: lastStop?.zone ?? '',
       latitude: lastStop?.latitude ?? endCoordinates.lat ?? '',
@@ -136,6 +139,7 @@ export function normalizeRouteDetail(response) {
     intermediateStops: intermediateStops.map((stop) => ({
       id: stop.id,
       name: stop.name,
+      stopType: stop.stopType ?? '',
       landmark: stop.landmark ?? '',
       zone: stop.zone ?? '',
       latitude: stop.latitude ?? '',
@@ -148,6 +152,7 @@ export function normalizeStopItem(raw = {}) {
   return {
     id: raw.id ?? '',
     name: raw.name ?? '',
+    stopType: raw.stop_type ?? '',
     landmark: raw.landmark ?? '',
     zone: raw.zone ?? '',
     latitude: numberOrNull(raw.latitude),

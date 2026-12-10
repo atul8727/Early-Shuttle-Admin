@@ -5,7 +5,11 @@ import { SearchInput } from '@/components/forms/SearchInput';
 import { Badge } from '@/components/ui/Badge';
 import { Button } from '@/components/ui/Button';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/Popover';
-import { STOP_PAGE_SIZE } from '@/config/routeManagement/routeManagement.config';
+import {
+  STOP_PAGE_SIZE,
+  getStopTypeBadgeVariant,
+  getStopTypeLabel,
+} from '@/config/routeManagement/routeManagement.config';
 import { StopFormDialog } from '@/features/routeManagement/components/StopFormDialog';
 import { cn } from '@/lib/utils';
 import { getErrorMessage } from '@/services/api/apiError';
@@ -15,6 +19,7 @@ import { stopManagementService } from '@/services/routeManagement/stopManagement
 const EMPTY_STOP_VALUE = {
   id: '',
   name: '',
+  stopType: '',
   landmark: '',
   zone: '',
   latitude: '',
@@ -218,6 +223,11 @@ export function StopPicker({
                       </div>
 
                       <div className="flex shrink-0 items-center gap-1">
+                        {stop.stopType ? (
+                          <Badge variant={getStopTypeBadgeVariant(stop.stopType)}>
+                            {getStopTypeLabel(stop.stopType)}
+                          </Badge>
+                        ) : null}
                         {isUsedElsewhere ? (
                           <Badge variant="neutral">In route</Badge>
                         ) : (
@@ -271,7 +281,14 @@ export function StopPicker({
       {value?.id ? (
         <div className="flex items-start justify-between gap-2 rounded-control border border-border bg-card/60 px-3 py-2 text-xs">
           <div className="min-w-0 space-y-0.5">
-            <p className="truncate font-semibold text-foreground">{value.name || 'Stop'}</p>
+            <div className="flex flex-wrap items-center gap-1.5">
+              <p className="truncate font-semibold text-foreground">{value.name || 'Stop'}</p>
+              {value.stopType ? (
+                <Badge variant={getStopTypeBadgeVariant(value.stopType)}>
+                  {getStopTypeLabel(value.stopType)}
+                </Badge>
+              ) : null}
+            </div>
             {value.landmark || value.zone ? (
               <p className="truncate text-muted-foreground">
                 {[value.landmark, value.zone].filter(Boolean).join(' · ')}

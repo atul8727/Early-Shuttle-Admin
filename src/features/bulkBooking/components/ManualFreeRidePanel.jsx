@@ -4,12 +4,14 @@ import { AlertCircle, CheckCircle2, Gift, RotateCcw } from 'lucide-react';
 import { useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { toast } from 'sonner';
+import { Can } from '@/components/common/Can';
 import { FormField } from '@/components/forms/FormField';
 import { Badge } from '@/components/ui/Badge';
 import { Button } from '@/components/ui/Button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/Card';
 import { CopyableText } from '@/components/ui/CopyableText';
 import { Input } from '@/components/ui/Input';
+import { PERMISSIONS } from '@/config/permissions/permissions.config';
 import { formatNumber } from '@/lib/format';
 import { normalizeManualFreeRideResponse } from '@/services/bulkBooking/bulkBooking.mapper';
 import { bulkBookingService } from '@/services/bulkBooking/bulkBooking.service';
@@ -21,6 +23,9 @@ import {
 function resolveManualErrorMessage(error) {
   if (typeof error?.data?.message === 'string' && error.data.message.trim()) {
     return error.data.message;
+  }
+  if (error?.isForbidden && error?.message) {
+    return error.message;
   }
   if (error?.isNetworkError && error?.message) {
     return error.message;
@@ -163,10 +168,12 @@ export function ManualFreeRidePanel() {
             ) : null}
 
             <div className="flex flex-wrap items-center gap-2">
-              <Button type="submit" variant="primary" loading={submitting}>
-                <Gift />
-                {submitting ? 'Assigning...' : 'Assign Free Rides'}
-              </Button>
+              <Can permission={PERMISSIONS.FREE_RIDE_ASSIGN}>
+                <Button type="submit" variant="primary" loading={submitting}>
+                  <Gift />
+                  {submitting ? 'Assigning...' : 'Assign Free Rides'}
+                </Button>
+              </Can>
               <Button
                 type="button"
                 variant="outline"

@@ -103,4 +103,9 @@ export const API_ENDPOINTS = {
     broadcast: '/notification/broadcast',
     sendCsv: '/notification/send-csv',
   },
+  adminUsers: {
+    list: '/admin/admin-users',
+    permissions: '/admin/admin-users/permissions',
+    detail: (adminUserId) => `/admin/admin-users/${adminUserId}`,
+  },
 };

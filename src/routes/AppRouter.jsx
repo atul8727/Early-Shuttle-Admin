@@ -3,9 +3,12 @@ import AppLayout from '@/layouts/AppLayout';
 import AuthLayout from '@/layouts/AuthLayout';
 import DashboardLayout from '@/layouts/DashboardLayout';
 import RouteErrorPage from '@/features/errors/pages/RouteErrorPage';
+import PermissionRoute from './PermissionRoute';
 import ProtectedRoute from './ProtectedRoute';
 import PublicRoute from './PublicRoute';
+import { PERMISSIONS } from '@/config/permissions/permissions.config';
 import {
+  AdminUsersPage,
   BannerCreatePage,
   BannerManagementPage,
   BookingsManagementPage,
@@ -116,7 +119,14 @@ const router = createBrowserRouter([
               { path: ROUTES.scheduleView, element: <ScheduleDetailPage /> },
               { path: ROUTES.scheduleBookings, element: <ScheduleBookingsPage /> },
               { path: ROUTES.scheduleBookingUsers, element: <ScheduleBookingUsersPage /> },
-              { path: ROUTES.scheduleEdit, element: <ScheduleEditPage /> },
+              {
+                path: ROUTES.scheduleEdit,
+                element: (
+                  <PermissionRoute permission={PERMISSIONS.SCHEDULE_UPDATE}>
+                    <ScheduleEditPage />
+                  </PermissionRoute>
+                ),
+              },
               { path: ROUTES.bookings, element: <BookingsManagementPage /> },
               { path: ROUTES.passes, element: <PassManagementPage /> },
               { path: ROUTES.passCreate, element: <PassCreatePage /> },
@@ -127,14 +137,43 @@ const router = createBrowserRouter([
               },
               { path: ROUTES.customPassCreate, element: <CustomPassCreatePage /> },
               { path: ROUTES.customPassEdit, element: <CustomPassEditPage /> },
-              { path: ROUTES.preBooking, element: <PreBookingPage /> },
-              { path: ROUTES.creditRides, element: <CreditRidesPage /> },
-              { path: ROUTES.freeRides, element: <FreeRidesPage /> },
+              {
+                path: ROUTES.preBooking,
+                element: (
+                  <PermissionRoute permission={PERMISSIONS.PRE_BOOKING_CREATE}>
+                    <PreBookingPage />
+                  </PermissionRoute>
+                ),
+              },
+              {
+                path: ROUTES.creditRides,
+                element: (
+                  <PermissionRoute permission={PERMISSIONS.CREDIT_RIDE_ASSIGN}>
+                    <CreditRidesPage />
+                  </PermissionRoute>
+                ),
+              },
+              {
+                path: ROUTES.freeRides,
+                element: (
+                  <PermissionRoute permission={PERMISSIONS.FREE_RIDE_ASSIGN}>
+                    <FreeRidesPage />
+                  </PermissionRoute>
+                ),
+              },
               { path: ROUTES.trips, element: <TripManagementPage /> },
               { path: ROUTES.holidays, element: <HolidayManagementPage /> },
               { path: ROUTES.banners, element: <BannerManagementPage /> },
               { path: ROUTES.bannerCreate, element: <BannerCreatePage /> },
               { path: ROUTES.notifications, element: <NotificationManagementPage /> },
+              {
+                path: ROUTES.adminUsers,
+                element: (
+                  <PermissionRoute requireSuperAdmin>
+                    <AdminUsersPage />
+                  </PermissionRoute>
+                ),
+              },
               { path: ROUTES.uiKit, element: <UiKitPage /> },
             ],
           },

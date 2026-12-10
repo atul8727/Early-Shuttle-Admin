@@ -11,3 +11,27 @@ export const ROUTE_STATUS_OPTIONS = [
   { value: 'true', label: 'Active' },
   { value: 'false', label: 'Inactive' },
 ];
+
+export const STOP_TYPES = {
+  PICKUP: 'PICKUP',
+  DROP: 'DROP',
+};
+
+export const STOP_TYPE_OPTIONS = [
+  { value: STOP_TYPES.PICKUP, label: 'Pickup' },
+  { value: STOP_TYPES.DROP, label: 'Drop' },
+];
+
+export const STOP_TYPE_FILTER_OPTIONS = [{ value: 'ALL', label: 'All Types' }, ...STOP_TYPE_OPTIONS];
+
+export function getStopTypeLabel(stopType) {
+  if (stopType === STOP_TYPES.PICKUP) return 'Pickup';
+  if (stopType === STOP_TYPES.DROP) return 'Drop';
+  return '—';
+}
+
+export function getStopTypeBadgeVariant(stopType) {
+  if (stopType === STOP_TYPES.PICKUP) return 'primary';
+  if (stopType === STOP_TYPES.DROP) return 'info';
+  return 'neutral';
+}
