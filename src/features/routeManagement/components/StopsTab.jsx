@@ -1,4 +1,4 @@
-import { MapPin, Pencil, Plus } from 'lucide-react';
+import { MapPin, Pencil, Plus, RotateCcw } from 'lucide-react';
 import { useDeferredValue, useMemo, useState } from 'react';
 import { DataTable } from '@/components/data-display/DataTable';
 import { Pagination } from '@/components/data-display/Pagination';
@@ -8,13 +8,26 @@ import { Badge } from '@/components/ui/Badge';
 import { Button } from '@/components/ui/Button';
 import { Card } from '@/components/ui/Card';
 import { CopyableText } from '@/components/ui/CopyableText';
-import { STOP_PAGE_SIZE } from '@/config/routeManagement/routeManagement.config';
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/ui/Select';
+import {
+  STOP_PAGE_SIZE,
+  STOP_TYPE_FILTER_OPTIONS,
+  getStopTypeBadgeVariant,
+  getStopTypeLabel,
+} from '@/config/routeManagement/routeManagement.config';
 import { StopFormDialog } from '@/features/routeManagement/components/StopFormDialog';
 import { useStops } from '@/hooks/routeManagement/useStops';
 
 export function StopsTab({ createOpen = false, onCreateOpenChange }) {
   const [page, setPage] = useState(1);
   const [search, setSearch] = useState('');
+  const [stopType, setStopType] = useState('ALL');
   const [editTarget, setEditTarget] = useState(null);
   const deferredSearch = useDeferredValue(search);
 
@@ -23,13 +36,22 @@ export function StopsTab({ createOpen = false, onCreateOpenChange }) {
       page,
       limit: STOP_PAGE_SIZE,
       search: deferredSearch.trim() || undefined,
+      stop_type: stopType === 'ALL' ? undefined : stopType,
     }),
-    [deferredSearch, page],
+    [deferredSearch, page, stopType],
   );
 
   const { data, loading, error, refresh } = useStops(query);
   const stops = data?.stops ?? [];
   const pagination = data?.pagination;
+
+  const hasFilters = Boolean(search.trim()) || stopType !== 'ALL';
+
+  const resetFilters = () => {
+    setPage(1);
+    setSearch('');
+    setStopType('ALL');
+  };
 
   const isEditMode = Boolean(editTarget?.id);
   const dialogOpen = isEditMode || createOpen;
@@ -55,6 +77,19 @@ export function StopsTab({ createOpen = false, onCreateOpenChange }) {
       header: 'Name',
       className: 'min-w-52 font-semibold text-foreground',
       cell: (stop) => stop.name || 'N/A',
+    },
+    {
+      key: 'stopType',
+      header: 'Type',
+      className: 'whitespace-nowrap',
+      cell: (stop) =>
+        stop.stopType ? (
+          <Badge variant={getStopTypeBadgeVariant(stop.stopType)}>
+            {getStopTypeLabel(stop.stopType)}
+          </Badge>
+        ) : (
+          <span className="text-muted-foreground">—</span>
+        ),
     },
     {
       key: 'landmark',
@@ -115,6 +150,35 @@ export function StopsTab({ createOpen = false, onCreateOpenChange }) {
             setSearch(val);
           }}
           searchPlaceholder="Search stops by name"
+          filters={
+            <div className="flex flex-wrap items-center gap-2">
+              <Select
+                value={stopType}
+                onValueChange={(val) => {
+                  setPage(1);
+                  setStopType(val);
+                }}
+              >
+                <SelectTrigger className="w-36">
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  {STOP_TYPE_FILTER_OPTIONS.map((option) => (
+                    <SelectItem key={option.value} value={option.value}>
+                      {option.label}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+
+              {hasFilters ? (
+                <Button type="button" variant="ghost" size="sm" onClick={resetFilters}>
+                  <RotateCcw />
+                  Reset
+                </Button>
+              ) : null}
+            </div>
+          }
         />
 
         <DataTable
@@ -127,7 +191,7 @@ export function StopsTab({ createOpen = false, onCreateOpenChange }) {
             <EmptyState
               icon={MapPin}
               title="No stops found"
-              description="Try a different search or create a new stop."
+              description="Try a different search or filter, or create a new stop."
               action={
                 <Button type="button" onClick={() => onCreateOpenChange?.(true)}>
                   <Plus />

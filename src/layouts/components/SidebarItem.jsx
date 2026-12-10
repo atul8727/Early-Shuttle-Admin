@@ -1,5 +1,6 @@
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
 import { ChevronDown } from 'lucide-react';
+import { useSelector } from 'react-redux';
 import { NavLink, useLocation } from 'react-router';
 import { findNavItem } from '@/config/navigation/navigation.config';
 import { Tooltip } from '@/components/ui/Tooltip';
@@ -11,6 +12,7 @@ import {
   DropdownMenuTrigger,
 } from '@/components/ui/DropdownMenu';
 import { cn } from '@/lib/utils';
+import { selectIsSuperAdmin, selectPermissions } from '@/store/auth/authSelectors';
 
 const base =
   'group relative flex h-10 w-full items-center gap-3 rounded-control border border-transparent px-3 text-sm font-medium text-sidebar-foreground transition-colors hover:border-sidebar-border hover:bg-sidebar-hover';
@@ -20,8 +22,14 @@ const active =
 function ItemLink({ item, collapsed, onNavigate, nested = false }) {
   const Icon = item.icon;
   const { pathname } = useLocation();
+  const isSuperAdmin = useSelector(selectIsSuperAdmin);
+  const permissions = useSelector(selectPermissions);
+  const activeNavItem = useMemo(
+    () => findNavItem(pathname, { isSuperAdmin, permissions }),
+    [pathname, isSuperAdmin, permissions],
+  );
   // className must be a plain string here: Radix Tooltip's Slot cannot merge NavLink's function form.
-  const isActive = pathname === item.path || findNavItem(pathname)?.id === item.id;
+  const isActive = pathname === item.path || activeNavItem?.id === item.id;
   const link = (
     <NavLink
       to={item.path}

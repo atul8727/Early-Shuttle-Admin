@@ -1,7 +1,7 @@
 import { zodResolver } from '@hookform/resolvers/zod';
 import { AlertCircle, Compass, MapPin, Navigation } from 'lucide-react';
 import { useState } from 'react';
-import { useForm } from 'react-hook-form';
+import { useForm, useWatch } from 'react-hook-form';
 import { toast } from 'sonner';
 import { FormField } from '@/components/forms/FormField';
 import { Button } from '@/components/ui/Button';
@@ -15,13 +15,19 @@ import {
   DialogTitle,
 } from '@/components/ui/Dialog';
 import { Input } from '@/components/ui/Input';
+import {
+  STOP_TYPE_OPTIONS,
+  getStopTypeLabel,
+} from '@/config/routeManagement/routeManagement.config';
+import { cn } from '@/lib/utils';
 import { getErrorMessage } from '@/services/api/apiError';
 import { normalizeStopItem } from '@/services/routeManagement/routeManagement.mapper';
 import { stopManagementService } from '@/services/routeManagement/stopManagement.service';
 import {
   buildCreateStopPayload,
   buildUpdateStopPayload,
-  stopFormSchema,
+  createStopSchema,
+  editStopSchema,
 } from '@/utils/routeManagement/routeManagement.schemas';
 
 function extractExistingStopFrom409(error) {
@@ -51,13 +57,16 @@ export function StopFormDialog({
   const [pendingPayload, setPendingPayload] = useState(null);
 
   const {
+    control,
     register,
+    setValue,
     handleSubmit,
     formState: { errors },
   } = useForm({
-    resolver: zodResolver(stopFormSchema),
+    resolver: zodResolver(editing ? editStopSchema : createStopSchema),
     defaultValues: {
       name: editing ? (stop?.name ?? '') : initialName,
+      stop_type: editing ? (stop?.stopType ?? '') : '',
       latitude:
         editing && stop?.latitude !== null && stop?.latitude !== undefined
           ? String(stop.latitude)
@@ -70,6 +79,8 @@ export function StopFormDialog({
       zone: editing ? (stop?.zone ?? '') : '',
     },
   });
+
+  const selectedStopType = useWatch({ control, name: 'stop_type' });
 
   const executeSave = async (payload) => {
     setSubmitting(true);
@@ -134,6 +145,9 @@ export function StopFormDialog({
     await executeSave(payload);
   };
 
+  const typeChangedInPending = Boolean(pendingPayload?.stop_type);
+  const routesCount = stop?.routesCount ?? 0;
+
   return (
     <>
       <Dialog
@@ -147,7 +161,7 @@ export function StopFormDialog({
             <DialogTitle>{editing ? 'Edit Stop' : 'Create New Stop'}</DialogTitle>
             <DialogDescription>
               {editing
-                ? 'Update stop name, landmark, zone, or coordinates.'
+                ? 'Update stop name, type, landmark, zone, or coordinates.'
                 : 'Add a reusable stop to assign across shuttle routes.'}
             </DialogDescription>
           </DialogHeader>
@@ -160,6 +174,50 @@ export function StopFormDialog({
                 disabled={submitting}
                 {...register('name')}
               />
+            </FormField>
+
+            <FormField label="Stop Type" required={!editing} error={errors.stop_type?.message}>
+              <div
+                role="radiogroup"
+                aria-label="Stop Type"
+                className="grid grid-cols-2 gap-2.5"
+              >
+                {STOP_TYPE_OPTIONS.map((option) => {
+                  const isSelected = selectedStopType === option.value;
+                  return (
+                    <button
+                      key={option.value}
+                      type="button"
+                      role="radio"
+                      aria-checked={isSelected}
+                      disabled={submitting}
+                      onClick={() =>
+                        setValue('stop_type', option.value, {
+                          shouldValidate: true,
+                          shouldDirty: true,
+                        })
+                      }
+                      className={cn(
+                        'flex h-10 items-center justify-center gap-2 rounded-control border px-3 text-sm font-semibold transition-colors',
+                        isSelected
+                          ? 'border-primary bg-primary-soft text-primary-text'
+                          : 'border-input bg-card text-muted-foreground hover:border-primary/60 hover:text-foreground',
+                        submitting && 'cursor-not-allowed opacity-60',
+                      )}
+                    >
+                      <span
+                        className={cn(
+                          'size-2.5 rounded-full border transition-colors',
+                          isSelected
+                            ? 'border-primary bg-primary'
+                            : 'border-muted-foreground/50 bg-transparent',
+                        )}
+                      />
+                      {option.label}
+                    </button>
+                  );
+                })}
+              </div>
             </FormField>
 
             <div className="grid gap-4 sm:grid-cols-2">
@@ -214,6 +272,9 @@ export function StopFormDialog({
                     {duplicateInfo.existingStop ? (
                       <p>
                         Existing stop: <strong>{duplicateInfo.existingStop.name}</strong>
+                        {duplicateInfo.existingStop.stopType
+                          ? ` (${getStopTypeLabel(duplicateInfo.existingStop.stopType)})`
+                          : ''}
                         {duplicateInfo.existingStop.landmark
                           ? ` · ${duplicateInfo.existingStop.landmark}`
                           : ''}
@@ -260,11 +321,23 @@ export function StopFormDialog({
         loading={submitting}
         details={[
           { label: 'Stop', value: stop?.name || 'N/A' },
-          { label: 'Routes Affected', value: `${stop?.routesCount ?? 0} route(s)` },
+          { label: 'Routes Affected', value: `${routesCount} route(s)` },
+          ...(typeChangedInPending
+            ? [
+                {
+                  label: 'New Type',
+                  value: getStopTypeLabel(pendingPayload.stop_type),
+                },
+              ]
+            : []),
         ]}
-        title="Update stop used in"
-        highlightText={`${stop?.routesCount ?? 0} route(s)?`}
-        description="This stop is currently assigned to active or existing routes. Saving changes will update it across all linked routes."
+        title={typeChangedInPending ? 'Change type of stop used in' : 'Update stop used in'}
+        highlightText={`${routesCount} ${routesCount === 1 ? 'route' : 'routes'}?`}
+        description={
+          typeChangedInPending
+            ? `This stop is used in ${routesCount} ${routesCount === 1 ? 'route' : 'routes'}. Changing its type may affect them.`
+            : 'This stop is currently assigned to active or existing routes. Saving changes will update it across all linked routes.'
+        }
         confirmLabel="Confirm Update"
         cancelLabel="Cancel"
         onConfirm={() => {

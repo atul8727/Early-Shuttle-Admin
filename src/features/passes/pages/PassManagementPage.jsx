@@ -25,6 +25,8 @@ export default function PassManagementPage() {
   };
 
   const isCustomPassTab = activeTab === PASS_TABS.customPass;
+  const isPassTab = activeTab === PASS_TABS.pass;
+  const showAddAction = isCustomPassTab || isPassTab;
 
   return (
     <PageContainer>
@@ -32,12 +34,14 @@ export default function PassManagementPage() {
         title="Pass Management"
         description="Manage custom pass templates, shuttle pass plans, and purchased pass records."
         actions={
-          <Button asChild>
-            <Link to={isCustomPassTab ? ROUTES.customPassCreate : ROUTES.passCreate}>
-              <Plus />
-              {isCustomPassTab ? 'Add Custom Pass' : 'Add Pass'}
-            </Link>
-          </Button>
+          showAddAction ? (
+            <Button asChild>
+              <Link to={isCustomPassTab ? ROUTES.customPassCreate : ROUTES.passCreate}>
+                <Plus />
+                {isCustomPassTab ? 'Add Custom Pass' : 'Add Pass'}
+              </Link>
+            </Button>
+          ) : null
         }
       />
 

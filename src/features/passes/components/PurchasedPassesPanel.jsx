@@ -16,8 +16,10 @@ import {
   PASS_PAGE_SIZE,
   PURCHASED_PASS_STATUS_OPTIONS,
 } from '@/config/passes/passes.config';
+import { PERMISSIONS } from '@/config/permissions/permissions.config';
 import { PurchasedPassEditDialog } from '@/features/passes/components/PurchasedPassEditDialog';
 import { RoutesCell } from '@/features/passes/components/RoutesCell';
+import { usePermission } from '@/hooks/auth/usePermission';
 import { usePurchasedPasses } from '@/hooks/passes/usePurchasedPasses';
 import { downloadBlob, formatCurrency } from '@/lib/format';
 import { getErrorMessage } from '@/services/api/apiError';
@@ -38,6 +40,7 @@ function getPurchasedStatusVariant(status) {
 }
 
 export function PurchasedPassesPanel() {
+  const canUpdatePurchasedPass = usePermission(PERMISSIONS.USER_PASS_UPDATE);
   const [page, setPage] = useState(1);
   const [search, setSearch] = useState('');
   const [status, setStatus] = useState('ALL');
@@ -133,12 +136,15 @@ export function PurchasedPassesPanel() {
       className: 'whitespace-nowrap text-foreground',
       cell: (item) => formatPassDate(item.expiresAt, 'dd/MM/yyyy'),
     },
+
+    
     {
       key: 'type',
       header: 'Type',
       className: 'whitespace-nowrap text-foreground',
       cell: (item) => item.pass?.duration || 'N/A',
     },
+
     {
       key: 'totalRides',
       header: 'Total Rides',
@@ -146,6 +152,7 @@ export function PurchasedPassesPanel() {
       className: 'whitespace-nowrap font-medium text-foreground',
       cell: (item) => item.totalRides ?? 'N/A',
     },
+
     {
       key: 'availed',
       header: 'Availed',
@@ -179,18 +186,22 @@ export function PurchasedPassesPanel() {
       className: 'whitespace-nowrap',
       cell: (item) => <Badge variant={getPurchasedStatusVariant(item.status)}>{item.status}</Badge>,
     },
-    {
-      key: 'actions',
-      header: 'Action',
-      align: 'right',
-      className: 'whitespace-nowrap',
-      cell: (item) => (
-        <Button type="button" size="sm" onClick={() => setEditTarget(item)}>
-          <Pencil />
-          Edit
-        </Button>
-      ),
-    },
+    ...(canUpdatePurchasedPass
+      ? [
+          {
+            key: 'actions',
+            header: 'Action',
+            align: 'right',
+            className: 'whitespace-nowrap',
+            cell: (item) => (
+              <Button type="button" size="sm" onClick={() => setEditTarget(item)}>
+                <Pencil />
+                Edit
+              </Button>
+            ),
+          },
+        ]
+      : []),
   ];
 
   return (

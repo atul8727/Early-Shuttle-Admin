@@ -3,10 +3,16 @@ import { ApiError, buildApiError } from './apiError';
 import { tokenService } from './tokenService';
 
 let onUnauthorized = null;
+let onForbidden = null;
 
 /** The app registers one handler (clear session + redirect) so this file stays free of Redux/UI imports. */
 export function setUnauthorizedHandler(handler) {
   onUnauthorized = handler;
+}
+
+/** Registers a handler for HTTP 403 responses so permissions can be re-synced from /me. */
+export function setForbiddenHandler(handler) {
+  onForbidden = handler;
 }
 
 function buildUrl(path, query) {
@@ -93,6 +99,7 @@ async function request(path, options = {}) {
   if (!response.ok) {
     const error = buildApiError(response.status, payload);
     if (error.isUnauthorized && handle401 && onUnauthorized) onUnauthorized(error);
+    if (error.isForbidden && onForbidden) onForbidden(error, path);
     throw error;
   }
 

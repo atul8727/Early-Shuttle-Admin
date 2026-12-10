@@ -50,10 +50,6 @@ export function PurchasedPassEditDialog({
     resolver: zodResolver(updatePurchasedPassSchema),
     defaultValues: {
       valid_until: toDateInputValue(purchasedPass?.validUntil || purchasedPass?.expiresAt),
-      total_rides:
-        purchasedPass?.totalRides !== undefined && purchasedPass?.totalRides !== null
-          ? String(purchasedPass.totalRides)
-          : '0',
       rides_remaining:
         purchasedPass?.ridesRemaining !== undefined && purchasedPass?.ridesRemaining !== null
           ? String(purchasedPass.ridesRemaining)
@@ -65,10 +61,6 @@ export function PurchasedPassEditDialog({
     if (open && purchasedPass) {
       reset({
         valid_until: toDateInputValue(purchasedPass.validUntil || purchasedPass.expiresAt),
-        total_rides:
-          purchasedPass.totalRides !== undefined && purchasedPass.totalRides !== null
-            ? String(purchasedPass.totalRides)
-            : '0',
         rides_remaining:
           purchasedPass.ridesRemaining !== undefined && purchasedPass.ridesRemaining !== null
             ? String(purchasedPass.ridesRemaining)
@@ -109,7 +101,7 @@ export function PurchasedPassEditDialog({
             <div>
               <DialogTitle>Edit Purchased Pass</DialogTitle>
               <DialogDescription>
-                Update pass validity date, total rides, and remaining rides.
+                Update pass validity date and remaining rides.
               </DialogDescription>
             </div>
           </div>
@@ -146,41 +138,22 @@ export function PurchasedPassEditDialog({
             />
           </FormField>
 
-          <div className="grid gap-4 sm:grid-cols-2">
-            <FormField
-              label="Total Rides"
-              required
-              error={errors.total_rides?.message}
-            >
-              <Input
-                icon={Hash}
-                iconClassName="text-primary"
-                type="number"
-                min={0}
-                step={1}
-                placeholder="Enter total rides"
-                disabled={submitting}
-                {...register('total_rides')}
-              />
-            </FormField>
-
-            <FormField
-              label="Remaining Rides"
-              required
-              error={errors.rides_remaining?.message}
-            >
-              <Input
-                icon={Hash}
-                iconClassName="text-primary"
-                type="number"
-                min={0}
-                step={1}
-                placeholder="Enter remaining rides"
-                disabled={submitting}
-                {...register('rides_remaining')}
-              />
-            </FormField>
-          </div>
+          <FormField
+            label="Remaining Rides"
+            required
+            error={errors.rides_remaining?.message}
+          >
+            <Input
+              icon={Hash}
+              iconClassName="text-primary"
+              type="number"
+              min={0}
+              step={1}
+              placeholder="Enter remaining rides"
+              disabled={submitting}
+              {...register('rides_remaining')}
+            />
+          </FormField>
 
           <DialogFooter>
             <Button

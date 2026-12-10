@@ -12,9 +12,11 @@ import {
   LayoutDashboard,
   MapPinned,
   Route,
+  ShieldCheck,
   Ticket,
   Users,
 } from 'lucide-react';
+import { PERMISSIONS } from '@/config/permissions/permissions.config';
 
 /**
  * Single source of truth for navigation and breadcrumbs.
@@ -114,6 +116,7 @@ export const navigation = [
         label: 'Pre-Booking',
         path: '/pre-booking',
         icon: CalendarPlus,
+        permission: PERMISSIONS.PRE_BOOKING_CREATE,
         description: 'Bulk pre-book shuttle rides via CSV or Excel upload.',
       },
       {
@@ -121,6 +124,7 @@ export const navigation = [
         label: 'Credit Rides',
         path: '/credit-rides',
         icon: Coins,
+        permission: PERMISSIONS.CREDIT_RIDE_ASSIGN,
         description: 'Manage and issue ride credits.',
       },
       {
@@ -128,6 +132,7 @@ export const navigation = [
         label: 'Free Rides',
         path: '/free-rides',
         icon: Gift,
+        permission: PERMISSIONS.FREE_RIDE_ASSIGN,
         description: 'Manage and assign complimentary free rides.',
       },
     ],
@@ -160,6 +165,21 @@ export const navigation = [
       },
     ],
   },
+
+  {
+    id: 'administration',
+    label: 'Administration',
+    items: [
+      {
+        id: 'adminUsers',
+        label: 'Admin Users',
+        path: '/admin-users',
+        icon: ShieldCheck,
+        requireSuperAdmin: true,
+        description: 'Manage admin accounts and assign module permissions.',
+      },
+    ],
+  },
 ];
 
 /** Pinned to the bottom of the sidebar. */
@@ -174,34 +194,73 @@ const flatNavItems = [...navigation, ...footerNavigation].flatMap((group) =>
   ),
 );
 
-export const findNavItem = (pathname) =>
-  flatNavItems.find((item) => item.path === pathname) ??
-  (pathname.startsWith('/users/')
-    ? flatNavItems.find((item) => item.id === 'users')
-    : pathname.startsWith('/routes/')
-      ? flatNavItems.find((item) => item.id === 'routes')
-      : pathname.startsWith('/vehicles/') || pathname.startsWith('/drivers/')
-        ? flatNavItems.find((item) => item.id === 'vehicles')
-        : pathname.startsWith('/corporate/')
-          ? flatNavItems.find((item) => item.id === 'corporate')
-          : pathname.startsWith('/schedules/')
-            ? flatNavItems.find((item) => item.id === 'schedules')
-            : pathname.startsWith('/bookings/')
-              ? flatNavItems.find((item) => item.id === 'bookings')
-              : pathname.startsWith('/passes/') || pathname.startsWith('/custom-passes/')
-                ? flatNavItems.find((item) => item.id === 'passes')
-                : pathname.startsWith('/trips/')
-                  ? flatNavItems.find((item) => item.id === 'trips')
-                  : pathname.startsWith('/holidays/')
-                    ? flatNavItems.find((item) => item.id === 'holidays')
-                    : pathname.startsWith('/banners/')
-                      ? flatNavItems.find((item) => item.id === 'banners')
-                      : pathname.startsWith('/notifications/')
-                        ? flatNavItems.find((item) => item.id === 'notifications')
-                        : pathname.startsWith('/pre-booking/')
-                          ? flatNavItems.find((item) => item.id === 'preBooking')
-                          : pathname.startsWith('/credit-rides/')
-                            ? flatNavItems.find((item) => item.id === 'creditRides')
-                            : pathname.startsWith('/free-rides/')
-                              ? flatNavItems.find((item) => item.id === 'freeRides')
-                              : undefined);
+export function canAccessNavItem(item, { isSuperAdmin = false, permissions = [] } = {}) {
+  if (!item) return false;
+  if (item.requireSuperAdmin && !isSuperAdmin) return false;
+  if (item.permission && !isSuperAdmin && !permissions.includes(item.permission)) return false;
+  return true;
+}
+
+export function filterNavigationGroups(groups, access) {
+  return groups
+    .map((group) => {
+      const items = group.items
+        .map((item) => {
+          if (item.children) {
+            const visibleChildren = item.children.filter((child) =>
+              canAccessNavItem(child, access),
+            );
+            return visibleChildren.length > 0 ? { ...item, children: visibleChildren } : null;
+          }
+          return canAccessNavItem(item, access) ? item : null;
+        })
+        .filter(Boolean);
+      return items.length > 0 ? { ...group, items } : null;
+    })
+    .filter(Boolean);
+}
+
+export function findNavItem(pathname, access) {
+  const candidates = access
+    ? flatNavItems.filter(
+        (item) =>
+          canAccessNavItem(item, access) &&
+          (!item.parent || canAccessNavItem(item.parent, access)),
+      )
+    : flatNavItems;
+
+  return (
+    candidates.find((item) => item.path === pathname) ??
+    (pathname.startsWith('/users/')
+      ? candidates.find((item) => item.id === 'users')
+      : pathname.startsWith('/routes/')
+        ? candidates.find((item) => item.id === 'routes')
+        : pathname.startsWith('/vehicles/') || pathname.startsWith('/drivers/')
+          ? candidates.find((item) => item.id === 'vehicles')
+          : pathname.startsWith('/corporate/')
+            ? candidates.find((item) => item.id === 'corporate')
+            : pathname.startsWith('/schedules/')
+              ? candidates.find((item) => item.id === 'schedules')
+              : pathname.startsWith('/bookings/')
+                ? candidates.find((item) => item.id === 'bookings')
+                : pathname.startsWith('/passes/') || pathname.startsWith('/custom-passes/')
+                  ? candidates.find((item) => item.id === 'passes')
+                  : pathname.startsWith('/trips/')
+                    ? candidates.find((item) => item.id === 'trips')
+                    : pathname.startsWith('/holidays/')
+                      ? candidates.find((item) => item.id === 'holidays')
+                      : pathname.startsWith('/banners/')
+                        ? candidates.find((item) => item.id === 'banners')
+                        : pathname.startsWith('/notifications/')
+                          ? candidates.find((item) => item.id === 'notifications')
+                          : pathname.startsWith('/pre-booking/')
+                            ? candidates.find((item) => item.id === 'preBooking')
+                            : pathname.startsWith('/credit-rides/')
+                              ? candidates.find((item) => item.id === 'creditRides')
+                              : pathname.startsWith('/free-rides/')
+                                ? candidates.find((item) => item.id === 'freeRides')
+                                : pathname.startsWith('/admin-users/')
+                                  ? candidates.find((item) => item.id === 'adminUsers')
+                                  : undefined)
+  );
+}

@@ -69,14 +69,12 @@ export const updatePurchasedPassSchema = z.object({
     .trim()
     .min(1, 'Valid until date is required.')
     .regex(/^\d{4}-\d{2}-\d{2}$/, 'Enter a valid date (YYYY-MM-DD).'),
-  total_rides: nonNegativeIntegerField('Total rides'),
   rides_remaining: nonNegativeIntegerField('Remaining rides'),
 });
 
 export function buildUpdatePurchasedPassPayload(values) {
   return {
     valid_until: `${values.valid_until.trim()}T23:59:59+05:30`,
-    total_rides: Number(values.total_rides),
     rides_remaining: Number(values.rides_remaining),
   };
 }
