@@ -47,15 +47,19 @@ export function StopPicker({
   const [loadingMore, setLoadingMore] = useState(false);
   const [fetchError, setFetchError] = useState('');
   const abortRef = useRef(null);
+  const loadingMoreRef = useRef(false);
 
   const loadStops = useCallback(async (searchTerm, pageNum = 1, append = false) => {
+    if (append && loadingMoreRef.current) return;
     abortRef.current?.abort();
     const controller = new AbortController();
     abortRef.current = controller;
 
     if (append) {
+      loadingMoreRef.current = true;
       setLoadingMore(true);
     } else {
+      loadingMoreRef.current = false;
       setLoading(true);
     }
     setFetchError('');
@@ -86,6 +90,7 @@ export function StopPicker({
       }
     } finally {
       if (!controller.signal.aborted) {
+        loadingMoreRef.current = false;
         setLoading(false);
         setLoadingMore(false);
       }
@@ -117,6 +122,14 @@ export function StopPicker({
 
   const hasMore = (pagination?.current_page ?? 1) < (pagination?.total_pages ?? 1);
   const selectedId = value?.id ?? '';
+
+  const handleListScroll = (event) => {
+    if (!hasMore || loading || loadingMore || loadingMoreRef.current) return;
+    const { scrollTop, scrollHeight, clientHeight } = event.currentTarget;
+    if (scrollHeight - scrollTop - clientHeight <= 36) {
+      loadStops(deferredSearch, (pagination?.current_page ?? 1) + 1, true);
+    }
+  };
 
   return (
     <div className="space-y-2.5">
@@ -162,7 +175,10 @@ export function StopPicker({
             />
           </div>
 
-          <div className="scrollbar-thin max-h-60 overflow-y-auto p-1.5">
+          <div
+            onScroll={handleListScroll}
+            className="scrollbar-thin max-h-60 overflow-y-auto p-1.5"
+          >
             {loading && options.length === 0 ? (
               <div className="flex items-center justify-center gap-2 py-6 text-xs text-muted-foreground">
                 <Spinner className="size-4" />
@@ -240,20 +256,10 @@ export function StopPicker({
                   );
                 })}
 
-                {hasMore ? (
-                  <div className="pt-1 text-center">
-                    <Button
-                      type="button"
-                      size="sm"
-                      variant="ghost"
-                      className="w-full"
-                      loading={loadingMore}
-                      onClick={() =>
-                        loadStops(deferredSearch, (pagination?.current_page ?? 1) + 1, true)
-                      }
-                    >
-                      Load more stops
-                    </Button>
+                {loadingMore ? (
+                  <div className="flex items-center justify-center gap-2 py-2 text-xs text-muted-foreground">
+                    <Spinner className="size-3.5" />
+                    <span>Loading more stops...</span>
                   </div>
                 ) : null}
               </div>

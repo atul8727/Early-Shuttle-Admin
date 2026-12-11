@@ -12,12 +12,12 @@ import {
 import { useEffect, useMemo, useState } from 'react';
 import { useForm, useWatch } from 'react-hook-form';
 import { FormField } from '@/components/forms/FormField';
+import { SearchableSelect } from '@/components/forms/SearchableSelect';
 import { Badge } from '@/components/ui/Badge';
 import { Button } from '@/components/ui/Button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/Card';
 import { Checkbox } from '@/components/ui/Checkbox';
 import { Input } from '@/components/ui/Input';
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/Select';
 import { cn } from '@/lib/utils';
 import { normalizeRouteDetail } from '@/services/routeManagement/routeManagement.mapper';
 import { routeManagementService } from '@/services/routeManagement/routeManagement.service';
@@ -201,6 +201,19 @@ export function PassForm({
     [mergedRoutes, selectedRouteIds],
   );
 
+  const passTypeOptions = useMemo(
+    () =>
+      mergedPassTypes.map((type) => ({
+        value: type.id,
+        label: `${type.name}${type.rides !== null ? ` (${type.rides} rides)` : ''}`,
+        subtitle:
+          type.validityPeriod !== null && type.validityPeriod !== undefined
+            ? `Validity: ${type.validityPeriod} days`
+            : undefined,
+      })),
+    [mergedPassTypes],
+  );
+
   const handleFormSubmit = (values) => onSubmit(buildPassPayload(values));
 
   return (
@@ -236,28 +249,17 @@ export function PassForm({
           </FormField>
 
           <FormField label="Pass type" error={errors.custom_pass_type_id?.message} required>
-            <Select
-              value={selectedPassTypeId || undefined}
+            <SearchableSelect
+              value={selectedPassTypeId || ''}
               onValueChange={handlePassTypeChange}
-            >
-              <SelectTrigger icon={CalendarClock} iconClassName="text-primary">
-                <SelectValue placeholder="Select pass type" />
-              </SelectTrigger>
-              <SelectContent>
-                {mergedPassTypes.length === 0 ? (
-                  <div className="px-3 py-2 text-xs text-muted-foreground">
-                    No active custom pass types found
-                  </div>
-                ) : (
-                  mergedPassTypes.map((type) => (
-                    <SelectItem key={type.id} value={type.id}>
-                      {type.name}
-                      {type.rides !== null ? ` (${type.rides} rides)` : ''}
-                    </SelectItem>
-                  ))
-                )}
-              </SelectContent>
-            </Select>
+              options={passTypeOptions}
+              placeholder="Select pass type"
+              searchPlaceholder="Search pass type..."
+              emptyText="No active custom pass types found."
+              icon={CalendarClock}
+              iconClassName="text-primary"
+              error={errors.custom_pass_type_id?.message}
+            />
           </FormField>
 
           <FormField label="Price Per Ride" error={errors.price_per_ride?.message} required>
