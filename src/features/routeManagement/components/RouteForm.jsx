@@ -29,6 +29,7 @@ import {
 import { useEffect, useMemo, useState } from 'react';
 import { Controller, useFieldArray, useForm, useWatch } from 'react-hook-form';
 import { FormField } from '@/components/forms/FormField';
+import { SearchableSelect } from '@/components/forms/SearchableSelect';
 import { Button } from '@/components/ui/Button';
 import { Card, CardContent } from '@/components/ui/Card';
 import { ConfirmAlertDialog } from '@/components/ui/ConfirmAlertDialog';
@@ -358,23 +359,21 @@ export function RouteForm({ mode = 'create', route, metadata, onSubmit, submitti
                 className="md:col-span-2 xl:col-span-2"
               >
                 {organizations.length > 0 ? (
-                  <Select
-                    value={organizationId || undefined}
+                  <SearchableSelect
+                    value={organizationId || ''}
                     onValueChange={(value) =>
                       setValue('organization_id', value, { shouldValidate: true })
                     }
-                  >
-                    <SelectTrigger icon={Building2}>
-                      <SelectValue placeholder="Select organization" />
-                    </SelectTrigger>
-                    <SelectContent>
-                      {organizations.map((org) => (
-                        <SelectItem key={org.id} value={String(org.id)}>
-                          {org.name}
-                        </SelectItem>
-                      ))}
-                    </SelectContent>
-                  </Select>
+                    options={organizations.map((org) => ({
+                      value: String(org.id),
+                      label: org.name,
+                    }))}
+                    placeholder="Select organization"
+                    searchPlaceholder="Search organization..."
+                    emptyText="No matching organizations found."
+                    icon={Building2}
+                    error={errors.organization_id?.message}
+                  />
                 ) : (
                   <Input
                     icon={Building2}

@@ -10,9 +10,10 @@ import {
   User,
   UserCheck,
 } from 'lucide-react';
-import { useMemo } from 'react';
+import { useCallback, useMemo } from 'react';
 import { Controller, useFieldArray, useForm, useWatch } from 'react-hook-form';
 import { FormField } from '@/components/forms/FormField';
+import { SearchableSelect } from '@/components/forms/SearchableSelect';
 import { Badge } from '@/components/ui/Badge';
 import { Button } from '@/components/ui/Button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/Card';
@@ -26,6 +27,11 @@ import {
   SCHEDULE_TYPE_OPTIONS,
 } from '@/config/scheduleMaster/scheduleMaster.config';
 import { cn } from '@/lib/utils';
+import {
+  normalizeDriverList,
+  normalizeVehicleList,
+} from '@/services/vehicleDriver/vehicleDriver.mapper';
+import { vehicleDriverService } from '@/services/vehicleDriver/vehicleDriver.service';
 import {
   buildCreateSchedulePayload,
   buildEditSchedulePayload,
@@ -65,6 +71,31 @@ function mergeOptionsWithCurrent(items, currentItem, mapOption) {
   return options;
 }
 
+function mapDriverOption(driver) {
+  return {
+    value: driver.id,
+    label: driver.fullName
+      ? `${driver.fullName}${driver.phoneNumber ? ` (${driver.phoneNumber})` : ''}`
+      : 'Unnamed Driver',
+    subtitle: driver.licenseNumber ? `License: ${driver.licenseNumber}` : undefined,
+  };
+}
+
+function mapVehicleOption(vehicle) {
+  const seats =
+    vehicle.seatingCapacity !== null && vehicle.seatingCapacity !== undefined
+      ? ` (${vehicle.seatingCapacity} seats)`
+      : '';
+  return {
+    value: vehicle.id,
+    label: vehicle.vehicleNumber
+      ? `${vehicle.vehicleNumber}${vehicle.vehicleModel ? ` · ${vehicle.vehicleModel}` : ''}${seats}`
+      : 'Unnamed Vehicle',
+  };
+}
+
+const SEARCH_PAGE_SIZE = 20;
+
 export function ScheduleForm({
   mode = 'create',
   route,
@@ -80,30 +111,65 @@ export function ScheduleForm({
   const routeStops = useMemo(() => route?.stops ?? [], [route?.stops]);
 
   const driverOptions = useMemo(
-    () =>
-      mergeOptionsWithCurrent(drivers, schedule?.driver, (driver) => ({
-        value: driver.id,
-        label: driver.fullName
-          ? `${driver.fullName}${driver.phoneNumber ? ` (${driver.phoneNumber})` : ''}`
-          : 'Unnamed Driver',
-      })),
+    () => mergeOptionsWithCurrent(drivers, schedule?.driver, mapDriverOption),
     [drivers, schedule?.driver],
   );
 
   const vehicleOptions = useMemo(
-    () =>
-      mergeOptionsWithCurrent(vehicles, schedule?.vehicle, (vehicle) => ({
-        value: vehicle.id,
-        label: vehicle.vehicleNumber
-          ? `${vehicle.vehicleNumber}${vehicle.vehicleModel ? ` · ${vehicle.vehicleModel}` : ''}${
-              vehicle.seatingCapacity !== null && vehicle.seatingCapacity !== undefined
-                ? ` (${vehicle.seatingCapacity} seats)`
-                : ''
-            }`
-          : 'Unnamed Vehicle',
-      })),
+    () => mergeOptionsWithCurrent(vehicles, schedule?.vehicle, mapVehicleOption),
     [vehicles, schedule?.vehicle],
   );
+
+  const currentDriver = schedule?.driver;
+  const currentVehicle = schedule?.vehicle;
+
+  const selectedDriverOption = useMemo(
+    () => (currentDriver?.id ? mapDriverOption(currentDriver) : null),
+    [currentDriver],
+  );
+
+  const selectedVehicleOption = useMemo(
+    () => (currentVehicle?.id ? mapVehicleOption(currentVehicle) : null),
+    [currentVehicle],
+  );
+
+  const loadDriverOptions = useCallback(async ({ search, page, signal }) => {
+    const response = await vehicleDriverService.listDrivers(
+      {
+        tab: 'drivers',
+        is_active: 'true',
+        page,
+        limit: SEARCH_PAGE_SIZE,
+        search: search || undefined,
+      },
+      { signal },
+    );
+    const parsed = normalizeDriverList(response);
+    return {
+      options: parsed.drivers.map(mapDriverOption),
+      hasMore:
+        (parsed.pagination?.current_page ?? page) < (parsed.pagination?.total_pages ?? 1),
+    };
+  }, []);
+
+  const loadVehicleOptions = useCallback(async ({ search, page, signal }) => {
+    const response = await vehicleDriverService.listVehicles(
+      {
+        tab: 'vehicles',
+        is_active: 'true',
+        page,
+        limit: SEARCH_PAGE_SIZE,
+        search: search || undefined,
+      },
+      { signal },
+    );
+    const parsed = normalizeVehicleList(response);
+    return {
+      options: parsed.vehicles.map(mapVehicleOption),
+      hasMore:
+        (parsed.pagination?.current_page ?? page) < (parsed.pagination?.total_pages ?? 1),
+    };
+  }, []);
 
   const {
     control,
@@ -194,51 +260,35 @@ export function ScheduleForm({
         <CardContent className="space-y-5">
           <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
             <FormField label="Assign Driver" error={errors.driver_id?.message} required>
-              <Select
-                value={driverId || undefined}
+              <SearchableSelect
+                value={driverId || ''}
                 onValueChange={(val) => setValue('driver_id', val, { shouldValidate: true })}
-              >
-                <SelectTrigger icon={UserCheck} iconClassName="text-primary">
-                  <SelectValue placeholder="Select active driver" />
-                </SelectTrigger>
-                <SelectContent>
-                  {driverOptions.length === 0 ? (
-                    <div className="px-3 py-2 text-xs text-muted-foreground">
-                      No active drivers available
-                    </div>
-                  ) : (
-                    driverOptions.map((option) => (
-                      <SelectItem key={option.value} value={option.value}>
-                        {option.label}
-                      </SelectItem>
-                    ))
-                  )}
-                </SelectContent>
-              </Select>
+                options={driverOptions}
+                loadOptions={loadDriverOptions}
+                selectedOption={selectedDriverOption}
+                placeholder="Select active driver"
+                searchPlaceholder="Search driver by name or phone..."
+                emptyText="No active drivers found."
+                icon={UserCheck}
+                iconClassName="text-primary"
+                error={errors.driver_id?.message}
+              />
             </FormField>
 
             <FormField label="Vehicle Number" error={errors.vehicle_id?.message} required>
-              <Select
-                value={vehicleId || undefined}
+              <SearchableSelect
+                value={vehicleId || ''}
                 onValueChange={(val) => setValue('vehicle_id', val, { shouldValidate: true })}
-              >
-                <SelectTrigger icon={Bus} iconClassName="text-primary">
-                  <SelectValue placeholder="Select active vehicle" />
-                </SelectTrigger>
-                <SelectContent>
-                  {vehicleOptions.length === 0 ? (
-                    <div className="px-3 py-2 text-xs text-muted-foreground">
-                      No active vehicles available
-                    </div>
-                  ) : (
-                    vehicleOptions.map((option) => (
-                      <SelectItem key={option.value} value={option.value}>
-                        {option.label}
-                      </SelectItem>
-                    ))
-                  )}
-                </SelectContent>
-              </Select>
+                options={vehicleOptions}
+                loadOptions={loadVehicleOptions}
+                selectedOption={selectedVehicleOption}
+                placeholder="Select active vehicle"
+                searchPlaceholder="Search vehicle number or model..."
+                emptyText="No active vehicles found."
+                icon={Bus}
+                iconClassName="text-primary"
+                error={errors.vehicle_id?.message}
+              />
             </FormField>
 
             <FormField label="Schedule Type" error={errors.schedule_type?.message} required>

@@ -1,8 +1,25 @@
-import { BadgePercent, ReceiptText, Wallet } from 'lucide-react';
+import {
+  BadgePercent,
+  Calendar,
+  CalendarDays,
+  CalendarRange,
+  ReceiptText,
+  RotateCcw,
+  Wallet,
+} from 'lucide-react';
 import { StatCard } from '@/components/data-display/StatCard';
+import { Badge } from '@/components/ui/Badge';
 import { formatCurrency, formatPercent } from '@/lib/format';
 import { DistributionBar } from './DistributionBar';
 import { HeroStat } from './HeroStat';
+
+function RefundHint({ amount }) {
+  return (
+    <span className="inline-flex items-center gap-1 font-medium text-destructive">
+      Refund: {formatCurrency(amount)}
+    </span>
+  );
+}
 
 export function EarningsOverview({ analytics, loading }) {
   const { earnings } = analytics;
@@ -12,7 +29,20 @@ export function EarningsOverview({ analytics, loading }) {
 
   return (
     <div className="space-y-4">
-      <HeroStat label="Total earnings" value={formatCurrency(earnings.total)} icon={Wallet} tone="success" loading={loading}>
+      <HeroStat
+        label="Total earnings"
+        value={formatCurrency(earnings.total)}
+        hint="Earnings are shown after refunds."
+        icon={Wallet}
+        tone="success"
+        loading={loading}
+        aside={
+          <Badge variant="destructive" className="gap-1.5 px-3 py-1 text-xs">
+            <RotateCcw className="size-3.5" aria-hidden="true" />
+            Total refund: {formatCurrency(earnings.totalRefund)}
+          </Badge>
+        }
+      >
         <DistributionBar
           loading={loading}
           format={formatCurrency}
@@ -23,9 +53,51 @@ export function EarningsOverview({ analytics, loading }) {
           ]}
         />
       </HeroStat>
+
+      <div className="grid gap-4 md:grid-cols-3">
+        <StatCard
+          label="Today"
+          value={formatCurrency(earnings.today)}
+          icon={Calendar}
+          tone="primary"
+          hint={<RefundHint amount={earnings.todayRefund} />}
+          loading={loading}
+        />
+        <StatCard
+          label="This week"
+          value={formatCurrency(earnings.thisWeek)}
+          icon={CalendarDays}
+          tone="accent"
+          hint={<RefundHint amount={earnings.thisWeekRefund} />}
+          loading={loading}
+        />
+        <StatCard
+          label="This month"
+          value={formatCurrency(earnings.thisMonth)}
+          icon={CalendarRange}
+          tone="info"
+          hint={<RefundHint amount={earnings.thisMonthRefund} />}
+          loading={loading}
+        />
+      </div>
+
       <div className="grid gap-4 md:grid-cols-2">
-        <StatCard label="Single ticket purchase" value={formatCurrency(earnings.singleTicket)} icon={ReceiptText} tone="accent" hint={share(earnings.singleTicket)} loading={loading} />
-        <StatCard label="Pass purchase" value={formatCurrency(earnings.pass)} icon={BadgePercent} tone="primary" hint={share(earnings.pass)} loading={loading} />
+        <StatCard
+          label="Single ticket purchase"
+          value={formatCurrency(earnings.singleTicket)}
+          icon={ReceiptText}
+          tone="accent"
+          hint={share(earnings.singleTicket)}
+          loading={loading}
+        />
+        <StatCard
+          label="Pass purchase"
+          value={formatCurrency(earnings.pass)}
+          icon={BadgePercent}
+          tone="primary"
+          hint={share(earnings.pass)}
+          loading={loading}
+        />
       </div>
     </div>
   );

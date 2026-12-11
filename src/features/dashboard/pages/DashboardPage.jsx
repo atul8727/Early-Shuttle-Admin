@@ -88,7 +88,7 @@ export default function DashboardPage() {
               const Panel = PANELS[id];
               return (
                 <SegmentedTabsContent key={id} value={id}>
-                  <Panel analytics={analytics} loading={showSkeleton} />
+                  <Panel analytics={analytics} loading={showSkeleton} activeTab={tab} />
                 </SegmentedTabsContent>
               );
             })}
