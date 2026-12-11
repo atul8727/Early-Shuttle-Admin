@@ -84,6 +84,7 @@ export const API_ENDPOINTS = {
     preBook: '/admin/bulk-booking/pre-book',
     assignFreeRidesManual: '/admin/bulk-booking/assign-free-rides-manual',
     assignFreeRidesBulk: '/admin/bulk-booking/assign-free-rides',
+    freeRideHistory: '/admin/free-ride/history',
     giveCreditRideManual: '/ride/give-credit-ride',
     giveCreditRidesBulk: '/ride/give-credit-rides/bulk',
   },
