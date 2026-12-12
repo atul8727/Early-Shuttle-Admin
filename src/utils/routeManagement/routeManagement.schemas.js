@@ -143,7 +143,7 @@ export const createRouteSchema = z
       (minutes) => Math.round(minutes * 60) >= 5,
       'Estimated duration must be at least 5 seconds.',
     ),
-    description: z.string().trim().optional(),
+    description: z.string().trim().min(1, 'Via is required'),
     organization_id: z.string().trim().optional(),
     start_route: selectedStopSchema,
     end_route: selectedStopSchema,
@@ -189,16 +189,12 @@ export function buildCreateRoutePayload(values) {
     route_code: Number(values.route_code),
     route_type: values.route_type,
     estimated_duration: Math.round(Number(values.estimated_duration_minutes) * 60),
+    description: (values.description ?? '').trim(),
     stop_ids: getRouteStopIds(values),
   };
 
   if (values.distance !== undefined && values.distance !== null && values.distance !== '') {
     payload.distance = Number(values.distance);
-  }
-
-  const description = values.description?.trim();
-  if (description) {
-    payload.description = description;
   }
 
   if (values.route_type === 'B2B' && values.organization_id?.trim()) {

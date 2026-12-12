@@ -385,10 +385,15 @@ export function RouteForm({ mode = 'create', route, metadata, onSubmit, submitti
             ) : null}
           </div>
 
-          <FormField label="Description (Optional)" error={errors.description?.message}>
+          <FormField
+            label="Via"
+            required
+            hint="Main places this route passes through, e.g. Sector 62, Sector 18, City Centre"
+            error={errors.description?.message}
+          >
             <Textarea
               rows={2}
-              placeholder="Enter route description (optional)"
+              placeholder="e.g. Sector 62, Sector 18, City Centre"
               {...register('description')}
             />
           </FormField>
