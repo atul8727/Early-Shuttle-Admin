@@ -49,6 +49,8 @@ export const ROUTES = {
   userEdit: '/users/:userId/edit',
   routes: '/routes',
   routeCreate: '/routes/new',
+  routeImport: '/routes/import',
+  stopImport: '/routes/stops/import',
   routeView: '/routes/:routeId',
   routeEdit: '/routes/:routeId/edit',
   vehicles: '/vehicles',
@@ -117,6 +119,12 @@ export const RouteManagementPage = lazyWithRetry(
 );
 export const RouteCreatePage = lazyWithRetry(
   () => import('@/features/routeManagement/pages/RouteCreatePage'),
+);
+export const RouteImportPage = lazyWithRetry(
+  () => import('@/features/routeManagement/pages/RouteImportPage'),
+);
+export const StopImportPage = lazyWithRetry(
+  () => import('@/features/routeManagement/pages/StopImportPage'),
 );
 export const RouteDetailPage = lazyWithRetry(
   () => import('@/features/routeManagement/pages/RouteDetailPage'),

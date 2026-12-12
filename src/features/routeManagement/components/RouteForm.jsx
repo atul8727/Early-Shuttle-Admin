@@ -14,17 +14,8 @@ import {
 } from '@dnd-kit/sortable';
 import { CSS } from '@dnd-kit/utilities';
 import { zodResolver } from '@hookform/resolvers/zod';
-import {
-  Building2,
-  Clock,
-  GripVertical,
-  Hash,
-  Info,
-  Navigation,
-  Plus,
-  Route as RouteIcon,
-  X,
-  XCircle,
+import { Building2, Clock, GripVertical, Hash, Info, Navigation, Plus,
+Route as RouteIcon, X, XCircle,
 } from 'lucide-react';
 import { useEffect, useMemo, useState } from 'react';
 import { Controller, useFieldArray, useForm, useWatch } from 'react-hook-form';
@@ -34,7 +25,13 @@ import { Button } from '@/components/ui/Button';
 import { Card, CardContent } from '@/components/ui/Card';
 import { ConfirmAlertDialog } from '@/components/ui/ConfirmAlertDialog';
 import { Input } from '@/components/ui/Input';
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/Select';
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/ui/Select';
 import { Textarea } from '@/components/ui/Textarea';
 import { StopPicker } from '@/features/routeManagement/components/StopPicker';
 import { cn } from '@/lib/utils';
@@ -70,23 +67,10 @@ function toStopSlot(stop) {
   };
 }
 
-function SortableStopCard({
-  fieldKey,
-  title,
-  control,
-  name,
-  error,
-  disabledStopIds,
-  onRemove,
-}) {
-  const {
-    attributes,
-    listeners,
-    setNodeRef,
-    transform,
-    transition,
-    isDragging,
-  } = useSortable({ id: fieldKey });
+function SortableStopCard({ fieldKey, title, control, name, error, disabledStopIds, onRemove }) {
+  const { attributes, listeners, setNodeRef, transform, transition, isDragging } = useSortable({
+    id: fieldKey,
+  });
 
   const style = {
     transform: CSS.Transform.toString(transform),
@@ -238,11 +222,9 @@ export function RouteForm({ mode = 'create', route, metadata, onSubmit, submitti
 
   const allSelectedStopIds = useMemo(
     () =>
-      [
-        watchedStart?.id,
-        ...(watchedStops ?? []).map((stop) => stop?.id),
-        watchedEnd?.id,
-      ].filter(Boolean),
+      [watchedStart?.id, ...(watchedStops ?? []).map((stop) => stop?.id), watchedEnd?.id].filter(
+        Boolean,
+      ),
     [watchedEnd?.id, watchedStart?.id, watchedStops],
   );
 
@@ -467,9 +449,9 @@ export function RouteForm({ mode = 'create', route, metadata, onSubmit, submitti
           {stopsChangedInEdit ? (
             <div className="flex items-start gap-2.5 rounded-control border border-info/35 bg-info/10 px-3.5 py-2.5 text-xs text-foreground">
               <Info className="mt-0.5 size-4 shrink-0 text-info" />
-            <span>
-  New stops will not have schedule timings. Add them separately in Schedule Master.
-</span>
+              <span>
+                New stops will not have schedule timings. Add them separately in Schedule Master.
+              </span>
             </div>
           ) : null}
 
