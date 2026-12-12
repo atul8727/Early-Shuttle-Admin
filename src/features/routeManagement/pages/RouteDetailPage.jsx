@@ -103,7 +103,7 @@ export default function RouteDetailPage() {
             <Detail label="Organization ID">
               <CopyableText value={route.organizationId} maxLength={12} label="Organization ID" />
             </Detail>
-            <Detail label="Description">{route.description || 'N/A'}</Detail>
+            <Detail label="Via">{route.description || 'N/A'}</Detail>
             <Detail label="Created at">{formatDateTime(route.createdAt)}</Detail>
             <Detail label="Updated at">{formatDateTime(route.updatedAt)}</Detail>
           </CardContent>

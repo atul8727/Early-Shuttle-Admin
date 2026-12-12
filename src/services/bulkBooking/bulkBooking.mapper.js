@@ -181,6 +181,59 @@ export function buildFreeRideTemplateCsvBlob() {
   return new Blob([FREE_RIDE_TEMPLATE_CSV], { type: 'text/csv;charset=utf-8;' });
 }
 
+export function normalizeFreeRideHistory(response) {
+  const raw =
+    response?.logs || response?.summary || response?.pagination
+      ? response
+      : (response?.data ?? response ?? {});
+
+  const rawSummary = raw?.summary ?? {};
+  const rawLogs = Array.isArray(raw?.logs) ? raw.logs : [];
+  const rawPagination = raw?.pagination ?? {};
+
+  const page = Math.max(1, Number(rawPagination.page) || 1);
+  const limit = Math.max(1, Number(rawPagination.limit) || 10);
+  const total = Math.max(0, Number(rawPagination.total) || 0);
+  const totalPages =
+    rawPagination.total_pages !== undefined && rawPagination.total_pages !== null
+      ? Math.max(1, Number(rawPagination.total_pages) || 1)
+      : total > 0
+        ? Math.ceil(total / limit)
+        : 1;
+
+  return {
+    summary: {
+      totalAssigned: toNumberOrNull(rawSummary.total_assigned) ?? 0,
+      totalUsed: toNumberOrNull(rawSummary.total_used) ?? 0,
+      totalExpired: toNumberOrNull(rawSummary.total_expired) ?? 0,
+    },
+    logs: rawLogs.map((item, index) => ({
+      id: toText(item?.id) || `log-${index}`,
+      userId: toText(item?.user_id),
+      userName: toText(item?.user_name),
+      phoneNumber: toText(item?.phone_number),
+      email: item?.email ? toText(item.email) : null,
+      action: toText(item?.action).toUpperCase(),
+      quantity: toNumberOrNull(item?.quantity) ?? 0,
+      remainingQuantity: toNumberOrNull(item?.remaining_quantity) ?? 0,
+      source: toText(item?.source),
+      reason: item?.reason ? toText(item.reason) : null,
+      bookingId: item?.booking_id ? toText(item.booking_id) : null,
+      assignmentId: item?.assignment_id ? toText(item.assignment_id) : null,
+      expiresAt: item?.expires_at ? toText(item.expires_at) : null,
+      assignedBy: item?.assigned_by ? toText(item.assigned_by) : null,
+      assignedByName: item?.assigned_by_name ? toText(item.assigned_by_name) : null,
+      createdAt: item?.created_at ? toText(item.created_at) : null,
+    })),
+    pagination: {
+      page,
+      limit,
+      total,
+      total_pages: totalPages,
+    },
+  };
+}
+
 export function normalizeManualCreditRideResponse(response) {
   const data = response?.data ?? {};
   return {

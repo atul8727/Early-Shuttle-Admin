@@ -385,10 +385,15 @@ export function RouteForm({ mode = 'create', route, metadata, onSubmit, submitti
             ) : null}
           </div>
 
-          <FormField label="Description (Optional)" error={errors.description?.message}>
+          <FormField
+            label="Via"
+            required
+            hint="Main places this route passes through, e.g. Sector 62, Sector 18, City Centre"
+            error={errors.description?.message}
+          >
             <Textarea
               rows={2}
-              placeholder="Enter route description (optional)"
+              placeholder="e.g. Sector 62, Sector 18, City Centre"
               {...register('description')}
             />
           </FormField>
@@ -462,9 +467,9 @@ export function RouteForm({ mode = 'create', route, metadata, onSubmit, submitti
           {stopsChangedInEdit ? (
             <div className="flex items-start gap-2.5 rounded-control border border-info/35 bg-info/10 px-3.5 py-2.5 text-xs text-foreground">
               <Info className="mt-0.5 size-4 shrink-0 text-info" />
-              <span>
-                Naye stop ki schedule timing nahi hogi, Schedule Master se alag bharni padegi.
-              </span>
+            <span>
+  New stops will not have schedule timings. Add them separately in Schedule Master.
+</span>
             </div>
           ) : null}
 

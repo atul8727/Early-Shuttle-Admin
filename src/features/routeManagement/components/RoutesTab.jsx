@@ -1,4 +1,4 @@
-import { Download, Eye, Pencil, Plus, Route as RouteIcon } from 'lucide-react';
+import { Download, Eye, Pencil, Plus, Route as RouteIcon, Upload } from 'lucide-react';
 import { useDeferredValue, useMemo, useState } from 'react';
 import { Link } from 'react-router';
 import { toast } from 'sonner';
@@ -14,11 +14,12 @@ import { CopyableText } from '@/components/ui/CopyableText';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/Select';
 import { Switch } from '@/components/ui/Switch';
 import { ROUTE_PAGE_SIZE, ROUTE_STATUS_OPTIONS } from '@/config/routeManagement/routeManagement.config';
+import { ImportCsvDialog } from '@/features/routeManagement/components/ImportCsvDialog';
 import { useRouteManagement } from '@/hooks/routeManagement/useRouteManagement';
-import { downloadBlob } from '@/lib/format';
 import { ROUTES } from '@/routes/routeConfig';
 import { getErrorMessage } from '@/services/api/apiError';
 import { routeManagementService } from '@/services/routeManagement/routeManagement.service';
+import { downloadBlob } from '@/utils/downloadBlob';
 
 export function RoutesTab() {
   const [page, setPage] = useState(1);
@@ -26,6 +27,7 @@ export function RoutesTab() {
   const [status, setStatus] = useState('ALL');
   const [busyId, setBusyId] = useState(null);
   const [exporting, setExporting] = useState(false);
+  const [importOpen, setImportOpen] = useState(false);
   const [statusTarget, setStatusTarget] = useState(null);
   const deferredSearch = useDeferredValue(search);
 
@@ -72,9 +74,13 @@ export function RoutesTab() {
   };
 
   const exportRoutes = async () => {
+    if (exporting) return;
     setExporting(true);
     try {
-      const blob = await routeManagementService.export();
+      const blob = await routeManagementService.export({
+        search: search.trim() || undefined,
+        is_active: status === 'ALL' ? undefined : status,
+      });
       downloadBlob(blob, 'routes.csv');
       toast.success('Routes CSV downloaded.');
     } catch (exportError) {
@@ -194,10 +200,22 @@ export function RoutesTab() {
             </Select>
           }
           actions={
-            <Button variant="primary" loading={exporting} onClick={exportRoutes}>
-              <Download />
-              Export CSV
-            </Button>
+            <>
+              <Button type="button" variant="outline" onClick={() => setImportOpen(true)}>
+                <Upload />
+                Import CSV
+              </Button>
+              <Button
+                type="button"
+                variant="primary"
+                loading={exporting}
+                disabled={exporting}
+                onClick={exportRoutes}
+              >
+                <Download />
+                Export CSV
+              </Button>
+            </>
           }
         />
 
@@ -254,6 +272,14 @@ export function RoutesTab() {
         confirmLabel="Confirm"
         cancelLabel="Cancel"
         onConfirm={handleConfirmStatus}
+      />
+
+      <ImportCsvDialog
+        open={importOpen}
+        onOpenChange={setImportOpen}
+        title="Import Routes"
+        onUpload={(file) => routeManagementService.import(file)}
+        onSuccess={() => refresh()}
       />
     </>
   );

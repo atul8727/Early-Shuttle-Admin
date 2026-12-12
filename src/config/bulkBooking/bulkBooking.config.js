@@ -12,7 +12,20 @@ export const PRE_BOOKING_RESULT_STATUS_OPTIONS = [
 export const FREE_RIDE_TABS = {
   manual: 'manual',
   bulk: 'bulk',
+  history: 'history',
 };
+
+export const FREE_RIDE_HISTORY_PAGE_SIZE = 10;
+
+// Confirm with backend: ASSIGNED and USED are seen in responses; EXPIRED is inferred from summary.total_expired.
+export const FREE_RIDE_HISTORY_ACTIONS = [
+  { value: 'ASSIGNED', label: 'Assigned' },
+  { value: 'USED', label: 'Used' },
+  { value: 'EXPIRED', label: 'Expired' },
+];
+
+// Confirm with backend if additional sources beyond ADMIN are introduced.
+export const FREE_RIDE_HISTORY_SOURCES = [{ value: 'ADMIN', label: 'Admin' }];
 
 export const FREE_RIDE_ALLOWED_EXTENSIONS = ['.csv', '.xlsx', '.xls'];
 export const FREE_RIDE_ACCEPT_ATTR = '.csv,.xlsx,.xls';

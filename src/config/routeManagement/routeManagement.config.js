@@ -35,3 +35,15 @@ export function getStopTypeBadgeVariant(stopType) {
   if (stopType === STOP_TYPES.DROP) return 'info';
   return 'neutral';
 }
+
+/** Drops undefined, null, and blank string params before building export queries. */
+export function cleanExportParams(params = {}) {
+  const cleaned = {};
+  Object.entries(params ?? {}).forEach(([key, value]) => {
+    if (value === undefined || value === null) return;
+    const normalized = typeof value === 'string' ? value.trim() : value;
+    if (normalized === '') return;
+    cleaned[key] = normalized;
+  });
+  return cleaned;
+}
