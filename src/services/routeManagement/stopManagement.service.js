@@ -1,3 +1,4 @@
+import { cleanExportParams } from '@/config/routeManagement/routeManagement.config';
 import { apiClient } from '@/services/api/apiClient';
 import { API_ENDPOINTS } from '@/services/api/apiEndpoints';
 
@@ -15,4 +16,18 @@ export const stopManagementService = {
 
   update: (stopId, data, options) =>
     apiClient.put(API_ENDPOINTS.stops.detail(stopId), data, options),
+
+  export: (params = {}, options = {}) =>
+    apiClient.get(API_ENDPOINTS.stops.export, {
+      headers: JSON_HEADERS,
+      ...options,
+      query: cleanExportParams(params),
+      responseType: 'blob',
+    }),
+
+  import: (file, options = {}) => {
+    const formData = new FormData();
+    formData.append('file', file);
+    return apiClient.post(API_ENDPOINTS.stops.import, formData, options);
+  },
 };

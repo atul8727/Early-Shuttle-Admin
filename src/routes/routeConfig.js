@@ -1,5 +1,41 @@
 import { lazy } from 'react';
 
+const CHUNK_RELOAD_KEY = 'es_chunk_reload_at';
+
+function isChunkLoadError(error) {
+  const message = String(error?.message || '');
+  return (
+    message.includes('Failed to fetch dynamically imported module') ||
+    message.includes('Importing a module script failed') ||
+    message.includes('Outdated Optimize Dep') ||
+    error?.name === 'ChunkLoadError'
+  );
+}
+
+/** Reload once on stale Vite optimize-dep/chunk 504s before surfacing RouteErrorPage. */
+function lazyWithRetry(importer) {
+  return lazy(async () => {
+    try {
+      return await importer();
+    } catch (error) {
+      if (typeof window !== 'undefined' && isChunkLoadError(error)) {
+        try {
+          const lastReload = Number(window.sessionStorage.getItem(CHUNK_RELOAD_KEY) || 0);
+          const now = Date.now();
+          if (now - lastReload > 15000) {
+            window.sessionStorage.setItem(CHUNK_RELOAD_KEY, String(now));
+            window.location.reload();
+            return new Promise(() => {});
+          }
+        } catch {
+          // Ignore storage access errors and fall through to RouteErrorPage.
+        }
+      }
+      throw error;
+    }
+  });
+}
+
 /** Route paths in one place so links and redirects never use string literals. */
 export const ROUTES = {
   root: '/',
@@ -56,125 +92,141 @@ export const ROUTES = {
 };
 
 // Pages are code-split. AppLayout/DashboardLayout/AuthLayout provide the Suspense fallback.
-export const LoginPage = lazy(() => import('@/features/auth/pages/LoginPage'));
-export const ForgotPasswordPage = lazy(() => import('@/features/auth/pages/ForgotPasswordPage'));
-export const ResetPasswordPage = lazy(() => import('@/features/auth/pages/ResetPasswordPage'));
-export const DashboardPage = lazy(() => import('@/features/dashboard/pages/DashboardPage'));
-export const UserManagementPage = lazy(
+export const LoginPage = lazyWithRetry(() => import('@/features/auth/pages/LoginPage'));
+export const ForgotPasswordPage = lazyWithRetry(
+  () => import('@/features/auth/pages/ForgotPasswordPage'),
+);
+export const ResetPasswordPage = lazyWithRetry(
+  () => import('@/features/auth/pages/ResetPasswordPage'),
+);
+export const DashboardPage = lazyWithRetry(() => import('@/features/dashboard/pages/DashboardPage'));
+export const UserManagementPage = lazyWithRetry(
   () => import('@/features/userManagement/pages/UserManagementPage'),
 );
-export const UserCreatePage = lazy(() => import('@/features/userManagement/pages/UserCreatePage'));
-export const UserDetailPage = lazy(() => import('@/features/userManagement/pages/UserDetailPage'));
-export const UserEditPage = lazy(() => import('@/features/userManagement/pages/UserEditPage'));
-export const RouteManagementPage = lazy(
+export const UserCreatePage = lazyWithRetry(
+  () => import('@/features/userManagement/pages/UserCreatePage'),
+);
+export const UserDetailPage = lazyWithRetry(
+  () => import('@/features/userManagement/pages/UserDetailPage'),
+);
+export const UserEditPage = lazyWithRetry(
+  () => import('@/features/userManagement/pages/UserEditPage'),
+);
+export const RouteManagementPage = lazyWithRetry(
   () => import('@/features/routeManagement/pages/RouteManagementPage'),
 );
-export const RouteCreatePage = lazy(
+export const RouteCreatePage = lazyWithRetry(
   () => import('@/features/routeManagement/pages/RouteCreatePage'),
 );
-export const RouteDetailPage = lazy(
+export const RouteDetailPage = lazyWithRetry(
   () => import('@/features/routeManagement/pages/RouteDetailPage'),
 );
-export const RouteEditPage = lazy(
+export const RouteEditPage = lazyWithRetry(
   () => import('@/features/routeManagement/pages/RouteEditPage'),
 );
-export const VehicleDriverManagementPage = lazy(
+export const VehicleDriverManagementPage = lazyWithRetry(
   () => import('@/features/vehicleDriver/pages/VehicleDriverManagementPage'),
 );
-export const VehicleCreatePage = lazy(
+export const VehicleCreatePage = lazyWithRetry(
   () => import('@/features/vehicleDriver/pages/VehicleCreatePage'),
 );
-export const VehicleDetailPage = lazy(
+export const VehicleDetailPage = lazyWithRetry(
   () => import('@/features/vehicleDriver/pages/VehicleDetailPage'),
 );
-export const VehicleEditPage = lazy(
+export const VehicleEditPage = lazyWithRetry(
   () => import('@/features/vehicleDriver/pages/VehicleEditPage'),
 );
-export const DriverCreatePage = lazy(
+export const DriverCreatePage = lazyWithRetry(
   () => import('@/features/vehicleDriver/pages/DriverCreatePage'),
 );
-export const DriverDetailPage = lazy(
+export const DriverDetailPage = lazyWithRetry(
   () => import('@/features/vehicleDriver/pages/DriverDetailPage'),
 );
-export const DriverEditPage = lazy(
+export const DriverEditPage = lazyWithRetry(
   () => import('@/features/vehicleDriver/pages/DriverEditPage'),
 );
-export const CorporateManagementPage = lazy(
+export const CorporateManagementPage = lazyWithRetry(
   () => import('@/features/corporate/pages/CorporateManagementPage'),
 );
-export const OrganizationCreatePage = lazy(
+export const OrganizationCreatePage = lazyWithRetry(
   () => import('@/features/corporate/pages/OrganizationCreatePage'),
 );
-export const OrganizationEmployeesPage = lazy(
+export const OrganizationEmployeesPage = lazyWithRetry(
   () => import('@/features/corporate/pages/OrganizationEmployeesPage'),
 );
-export const OrganizationEditPage = lazy(
+export const OrganizationEditPage = lazyWithRetry(
   () => import('@/features/corporate/pages/OrganizationEditPage'),
 );
-export const EmployeeCreatePage = lazy(
+export const EmployeeCreatePage = lazyWithRetry(
   () => import('@/features/corporate/pages/EmployeeCreatePage'),
 );
-export const EmployeeEditPage = lazy(
+export const EmployeeEditPage = lazyWithRetry(
   () => import('@/features/corporate/pages/EmployeeEditPage'),
 );
-export const ScheduleMasterPage = lazy(
+export const ScheduleMasterPage = lazyWithRetry(
   () => import('@/features/scheduleMaster/pages/ScheduleMasterPage'),
 );
-export const RouteSchedulesPage = lazy(
+export const RouteSchedulesPage = lazyWithRetry(
   () => import('@/features/scheduleMaster/pages/RouteSchedulesPage'),
 );
-export const ScheduleCreatePage = lazy(
+export const ScheduleCreatePage = lazyWithRetry(
   () => import('@/features/scheduleMaster/pages/ScheduleCreatePage'),
 );
-export const ScheduleDetailPage = lazy(
+export const ScheduleDetailPage = lazyWithRetry(
   () => import('@/features/scheduleMaster/pages/ScheduleDetailPage'),
 );
-export const ScheduleBookingsPage = lazy(
+export const ScheduleBookingsPage = lazyWithRetry(
   () => import('@/features/scheduleMaster/pages/ScheduleBookingsPage'),
 );
-export const ScheduleBookingUsersPage = lazy(
+export const ScheduleBookingUsersPage = lazyWithRetry(
   () => import('@/features/scheduleMaster/pages/ScheduleBookingUsersPage'),
 );
-export const ScheduleEditPage = lazy(
+export const ScheduleEditPage = lazyWithRetry(
   () => import('@/features/scheduleMaster/pages/ScheduleEditPage'),
 );
-export const BookingsManagementPage = lazy(
+export const BookingsManagementPage = lazyWithRetry(
   () => import('@/features/bookings/pages/BookingsManagementPage'),
 );
-export const PassManagementPage = lazy(
+export const PassManagementPage = lazyWithRetry(
   () => import('@/features/passes/pages/PassManagementPage'),
 );
-export const PassCreatePage = lazy(
-  () => import('@/features/passes/pages/PassCreatePage'),
-);
-export const PassEditPage = lazy(
-  () => import('@/features/passes/pages/PassEditPage'),
-);
-export const CustomPassCreatePage = lazy(
+export const PassCreatePage = lazyWithRetry(() => import('@/features/passes/pages/PassCreatePage'));
+export const PassEditPage = lazyWithRetry(() => import('@/features/passes/pages/PassEditPage'));
+export const CustomPassCreatePage = lazyWithRetry(
   () => import('@/features/customPasses/pages/CustomPassCreatePage'),
 );
-export const CustomPassEditPage = lazy(
+export const CustomPassEditPage = lazyWithRetry(
   () => import('@/features/customPasses/pages/CustomPassEditPage'),
 );
-export const PreBookingPage = lazy(() => import('@/features/bulkBooking/pages/PreBookingPage'));
-export const CreditRidesPage = lazy(() => import('@/features/bulkBooking/pages/CreditRidesPage'));
-export const FreeRidesPage = lazy(() => import('@/features/bulkBooking/pages/FreeRidesPage'));
-export const TripManagementPage = lazy(
+export const PreBookingPage = lazyWithRetry(
+  () => import('@/features/bulkBooking/pages/PreBookingPage'),
+);
+export const CreditRidesPage = lazyWithRetry(
+  () => import('@/features/bulkBooking/pages/CreditRidesPage'),
+);
+export const FreeRidesPage = lazyWithRetry(
+  () => import('@/features/bulkBooking/pages/FreeRidesPage'),
+);
+export const TripManagementPage = lazyWithRetry(
   () => import('@/features/trips/pages/TripManagementPage'),
 );
-export const HolidayManagementPage = lazy(
+export const HolidayManagementPage = lazyWithRetry(
   () => import('@/features/holidays/pages/HolidayManagementPage'),
 );
-export const BannerManagementPage = lazy(
+export const BannerManagementPage = lazyWithRetry(
   () => import('@/features/banners/pages/BannerManagementPage'),
 );
-export const BannerCreatePage = lazy(
+export const BannerCreatePage = lazyWithRetry(
   () => import('@/features/banners/pages/BannerCreatePage'),
 );
-export const NotificationManagementPage = lazy(
+export const NotificationManagementPage = lazyWithRetry(
   () => import('@/features/notifications/pages/NotificationManagementPage'),
 );
-export const AdminUsersPage = lazy(() => import('@/features/adminUsers/pages/AdminUsersPage'));
-export const UiKitPage = lazy(() => import('@/features/ui-kit/pages/UiKitPage'));
-export const NotFoundPage = lazy(() => import('@/features/errors/pages/NotFoundPage'));
-export const UnauthorizedPage = lazy(() => import('@/features/errors/pages/UnauthorizedPage'));
+export const AdminUsersPage = lazyWithRetry(
+  () => import('@/features/adminUsers/pages/AdminUsersPage'),
+);
+export const UiKitPage = lazyWithRetry(() => import('@/features/ui-kit/pages/UiKitPage'));
+export const NotFoundPage = lazyWithRetry(() => import('@/features/errors/pages/NotFoundPage'));
+export const UnauthorizedPage = lazyWithRetry(
+  () => import('@/features/errors/pages/UnauthorizedPage'),
+);

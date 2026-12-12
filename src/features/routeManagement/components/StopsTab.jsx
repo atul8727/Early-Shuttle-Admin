@@ -1,5 +1,6 @@
-import { MapPin, Pencil, Plus, RotateCcw } from 'lucide-react';
+import { Download, MapPin, Pencil, Plus, RotateCcw, Upload } from 'lucide-react';
 import { useDeferredValue, useMemo, useState } from 'react';
+import { toast } from 'sonner';
 import { DataTable } from '@/components/data-display/DataTable';
 import { Pagination } from '@/components/data-display/Pagination';
 import { TableToolbar } from '@/components/data-display/TableToolbar';
@@ -21,13 +22,19 @@ import {
   getStopTypeBadgeVariant,
   getStopTypeLabel,
 } from '@/config/routeManagement/routeManagement.config';
+import { ImportCsvDialog } from '@/features/routeManagement/components/ImportCsvDialog';
 import { StopFormDialog } from '@/features/routeManagement/components/StopFormDialog';
 import { useStops } from '@/hooks/routeManagement/useStops';
+import { getErrorMessage } from '@/services/api/apiError';
+import { stopManagementService } from '@/services/routeManagement/stopManagement.service';
+import { downloadBlob } from '@/utils/downloadBlob';
 
 export function StopsTab({ createOpen = false, onCreateOpenChange }) {
   const [page, setPage] = useState(1);
   const [search, setSearch] = useState('');
   const [stopType, setStopType] = useState('ALL');
+  const [exporting, setExporting] = useState(false);
+  const [importOpen, setImportOpen] = useState(false);
   const [editTarget, setEditTarget] = useState(null);
   const deferredSearch = useDeferredValue(search);
 
@@ -62,6 +69,23 @@ export function StopsTab({ createOpen = false, onCreateOpenChange }) {
       onCreateOpenChange?.(false);
     } else if (!isEditMode) {
       onCreateOpenChange?.(true);
+    }
+  };
+
+  const exportStops = async () => {
+    if (exporting) return;
+    setExporting(true);
+    try {
+      const blob = await stopManagementService.export({
+        search: search.trim() || undefined,
+        stop_type: stopType === 'ALL' ? undefined : stopType,
+      });
+      downloadBlob(blob, 'stops.csv');
+      toast.success('Stops CSV downloaded.');
+    } catch (exportError) {
+      toast.error(getErrorMessage(exportError));
+    } finally {
+      setExporting(false);
     }
   };
 
@@ -179,6 +203,24 @@ export function StopsTab({ createOpen = false, onCreateOpenChange }) {
               ) : null}
             </div>
           }
+          actions={
+            <>
+              <Button type="button" variant="outline" onClick={() => setImportOpen(true)}>
+                <Upload />
+                Import CSV
+              </Button>
+              <Button
+                type="button"
+                variant="primary"
+                loading={exporting}
+                disabled={exporting}
+                onClick={exportStops}
+              >
+                <Download />
+                Export CSV
+              </Button>
+            </>
+          }
         />
 
         <DataTable
@@ -219,6 +261,14 @@ export function StopsTab({ createOpen = false, onCreateOpenChange }) {
         onOpenChange={handleDialogOpenChange}
         mode={isEditMode ? 'edit' : 'create'}
         stop={editTarget}
+        onSuccess={() => refresh()}
+      />
+
+      <ImportCsvDialog
+        open={importOpen}
+        onOpenChange={setImportOpen}
+        title="Import Stops"
+        onUpload={(file) => stopManagementService.import(file)}
         onSuccess={() => refresh()}
       />
     </>
