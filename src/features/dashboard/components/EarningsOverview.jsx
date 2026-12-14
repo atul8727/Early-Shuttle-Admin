@@ -4,22 +4,12 @@ import {
   CalendarDays,
   CalendarRange,
   ReceiptText,
-  RotateCcw,
   Wallet,
 } from 'lucide-react';
 import { StatCard } from '@/components/data-display/StatCard';
-import { Badge } from '@/components/ui/Badge';
 import { formatCurrency, formatPercent } from '@/lib/format';
 import { DistributionBar } from './DistributionBar';
 import { HeroStat } from './HeroStat';
-
-function RefundHint({ amount }) {
-  return (
-    <span className="inline-flex items-center gap-1 font-medium text-destructive">
-      Refund: {formatCurrency(amount)}
-    </span>
-  );
-}
 
 export function EarningsOverview({ analytics, loading }) {
   const { earnings } = analytics;
@@ -32,16 +22,9 @@ export function EarningsOverview({ analytics, loading }) {
       <HeroStat
         label="Total earnings"
         value={formatCurrency(earnings.total)}
-        hint="Earnings are shown after refunds."
         icon={Wallet}
         tone="success"
         loading={loading}
-        aside={
-          <Badge variant="destructive" className="gap-1.5 px-3 py-1 text-xs">
-            <RotateCcw className="size-3.5" aria-hidden="true" />
-            Total refund: {formatCurrency(earnings.totalRefund)}
-          </Badge>
-        }
       >
         <DistributionBar
           loading={loading}
@@ -60,7 +43,6 @@ export function EarningsOverview({ analytics, loading }) {
           value={formatCurrency(earnings.today)}
           icon={Calendar}
           tone="primary"
-          hint={<RefundHint amount={earnings.todayRefund} />}
           loading={loading}
         />
         <StatCard
@@ -68,7 +50,6 @@ export function EarningsOverview({ analytics, loading }) {
           value={formatCurrency(earnings.thisWeek)}
           icon={CalendarDays}
           tone="accent"
-          hint={<RefundHint amount={earnings.thisWeekRefund} />}
           loading={loading}
         />
         <StatCard
@@ -76,7 +57,6 @@ export function EarningsOverview({ analytics, loading }) {
           value={formatCurrency(earnings.thisMonth)}
           icon={CalendarRange}
           tone="info"
-          hint={<RefundHint amount={earnings.thisMonthRefund} />}
           loading={loading}
         />
       </div>

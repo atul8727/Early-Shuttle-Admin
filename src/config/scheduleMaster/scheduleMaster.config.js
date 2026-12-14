@@ -1,5 +1,12 @@
 export const SCHEDULE_PAGE_SIZE = 10;
 
+export const BOOKING_DATE_QUERY_PARAMS = {
+  from: 'from',
+  to: 'to',
+};
+
+export const BOOKING_STATS_CLIENT_FILTERS = true;
+
 export const SCHEDULE_STATUS_OPTIONS = [
   { value: 'ALL', label: 'All Status' },
   { value: 'true', label: 'Active' },

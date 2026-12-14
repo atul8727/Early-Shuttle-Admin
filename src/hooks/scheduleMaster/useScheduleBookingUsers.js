@@ -1,38 +1,57 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
+import {
+  BOOKING_DATE_QUERY_PARAMS,
+  SCHEDULE_PAGE_SIZE,
+} from '@/config/scheduleMaster/scheduleMaster.config';
 import { getErrorMessage } from '@/services/api/apiError';
 import { normalizeBookingUsersResponse } from '@/services/scheduleMaster/scheduleMaster.mapper';
 import { scheduleMasterService } from '@/services/scheduleMaster/scheduleMaster.service';
 
-export function useScheduleBookingUsers(scheduleId, date, enabled = true) {
+export function useScheduleBookingUsers(
+  scheduleId,
+  { from = '', to = '', page = 1, limit = SCHEDULE_PAGE_SIZE, enabled = true } = {},
+) {
   const [reloadKey, setReloadKey] = useState(0);
-  const requestKey = enabled && scheduleId && date ? `${scheduleId}:${date}:${reloadKey}` : null;
+  const cleanFrom = from ? String(from).trim() : '';
+  const cleanTo = to ? String(to).trim() : '';
+  const requestKey =
+    enabled && scheduleId && (cleanFrom || cleanTo)
+      ? `${scheduleId}:${cleanFrom}:${cleanTo}:${page}:${limit}:${reloadKey}`
+      : null;
+
   const [state, setState] = useState({ data: null, error: null, settledKey: null });
+  const requestIdRef = useRef(0);
 
   useEffect(() => {
-    if (!requestKey) return undefined;
+    if (!requestKey || !scheduleId) return undefined;
     const controller = new AbortController();
+    const currentRequestId = ++requestIdRef.current;
+
+    const query = { page, limit };
+    if (cleanFrom) query[BOOKING_DATE_QUERY_PARAMS.from] = cleanFrom;
+    if (cleanTo) query[BOOKING_DATE_QUERY_PARAMS.to] = cleanTo;
 
     scheduleMasterService
-      .bookingUsers(scheduleId, { date }, { signal: controller.signal })
-      .then((response) =>
+      .bookingUsers(scheduleId, query, { signal: controller.signal })
+      .then((response) => {
+        if (controller.signal.aborted || currentRequestId !== requestIdRef.current) return;
         setState({
           data: normalizeBookingUsersResponse(response),
           error: null,
           settledKey: requestKey,
-        }),
-      )
+        });
+      })
       .catch((error) => {
-        if (!controller.signal.aborted) {
-          setState((current) => ({
-            ...current,
-            error: getErrorMessage(error),
-            settledKey: requestKey,
-          }));
-        }
+        if (controller.signal.aborted || currentRequestId !== requestIdRef.current) return;
+        setState((current) => ({
+          ...current,
+          error: getErrorMessage(error),
+          settledKey: requestKey,
+        }));
       });
 
     return () => controller.abort();
-  }, [date, requestKey, scheduleId]);
+  }, [cleanFrom, cleanTo, limit, page, requestKey, scheduleId]);
 
   const loading = Boolean(requestKey && state.settledKey !== requestKey);
 

@@ -91,3 +91,32 @@ export function buildCreateSchedulePayload(values) {
 export function buildEditSchedulePayload(values) {
   return buildCreateSchedulePayload(values);
 }
+
+const capacityNumberField = z
+  .union([z.string(), z.number()])
+  .transform((val) => (typeof val === 'string' ? val.trim() : val))
+  .refine((val) => val !== '', 'Total seating capacity is required.')
+  .transform((val) => Number(val))
+  .refine(
+    (val) => Number.isFinite(val) && Number.isInteger(val) && val >= 1,
+    'Capacity must be a whole number of at least 1.',
+  );
+
+export const capacitySchema = z.object({
+  dates: z
+    .array(z.string().trim().regex(/^\d{4}-\d{2}-\d{2}$/, 'Invalid date.'))
+    .min(1, 'Select at least one date.'),
+  total_seating_capacity: capacityNumberField,
+  changed_by: z.string().trim().min(1, 'Changed by is required.'),
+});
+
+export function buildCapacityPayload(values) {
+  const dates = Array.from(
+    new Set((values.dates ?? []).map((d) => String(d).trim()).filter(Boolean)),
+  ).sort();
+  return {
+    dates,
+    total_seating_capacity: Number(values.total_seating_capacity),
+    changed_by: values.changed_by.trim(),
+  };
+}

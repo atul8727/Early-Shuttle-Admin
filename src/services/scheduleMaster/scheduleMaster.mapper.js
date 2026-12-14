@@ -108,7 +108,7 @@ export function normalizeScheduleDetail(response) {
   };
 }
 
-function parseScheduleDate(value) {
+export function parseScheduleDate(value) {
   if (!value) return null;
   const match = String(value).match(/^(\d{4})-(\d{2})-(\d{2})/);
   const parsed = match
@@ -117,9 +117,56 @@ function parseScheduleDate(value) {
   return Number.isNaN(parsed.getTime()) ? null : parsed;
 }
 
+export function formatLocalDateKey(date) {
+  if (!(date instanceof Date) || Number.isNaN(date.getTime())) return '';
+  return format(date, 'yyyy-MM-dd');
+}
+
 export function formatScheduleDate(value, pattern = 'dd MMM yyyy') {
   const parsed = parseScheduleDate(value);
   return parsed ? format(parsed, pattern) : value ? String(value) : 'N/A';
+}
+
+/**
+ * Normalizes backend pagination from response.data.pagination or response.pagination.
+ * Accepts Style A ({ page, limit, total, total_pages }) and Style B ({ current_page, items_per_page, total_items, total_pages }).
+ * Returns null if no pagination object is present.
+ */
+export function normalizePagination(raw) {
+  const candidate =
+    raw?.data?.pagination ??
+    raw?.pagination ??
+    (raw &&
+    typeof raw === 'object' &&
+    !Array.isArray(raw) &&
+    ('total_pages' in raw ||
+      'totalPages' in raw ||
+      'current_page' in raw ||
+      'items_per_page' in raw ||
+      'total_items' in raw ||
+      ('page' in raw && 'total' in raw))
+      ? raw
+      : null);
+
+  if (!candidate || typeof candidate !== 'object' || Array.isArray(candidate)) return null;
+
+  const page = Math.max(1, numberOrNull(candidate.page ?? candidate.current_page) ?? 1);
+  const limit = Math.max(1, numberOrNull(candidate.limit ?? candidate.items_per_page) ?? 10);
+  const total = Math.max(0, numberOrNull(candidate.total ?? candidate.total_items) ?? 0);
+  const totalPages = Math.max(
+    0,
+    numberOrNull(candidate.total_pages ?? candidate.totalPages) ??
+      (total > 0 ? Math.ceil(total / limit) : 0),
+  );
+
+  return {
+    page,
+    limit,
+    total,
+    totalPages,
+    hasNext: Boolean(candidate.has_next ?? candidate.hasNext ?? (totalPages > 0 && page < totalPages)),
+    hasPrev: Boolean(candidate.has_prev ?? candidate.hasPrev ?? page > 1),
+  };
 }
 
 export function normalizeBookingStat(raw = {}) {
@@ -148,13 +195,16 @@ export function normalizeBookingStatsList(response) {
     ? response.data
     : Array.isArray(response?.data?.stats)
       ? response.data.stats
-      : Array.isArray(response?.data?.items)
-        ? response.data.items
-        : [];
+      : Array.isArray(response?.data?.booking_stats)
+        ? response.data.booking_stats
+        : Array.isArray(response?.data?.items)
+          ? response.data.items
+          : [];
 
   return {
     stats: rawList.map(normalizeBookingStat),
     message: response?.message ?? '',
+    pagination: normalizePagination(response),
   };
 }
 
@@ -178,7 +228,48 @@ export function normalizeBookingUsersResponse(response) {
     scheduleId: data.schedule_id ?? '',
     date: data.date ?? '',
     dateLabel: formatScheduleDate(data.date, 'dd MMM yyyy'),
-    totalUsers: numberOrNull(data.total_users) ?? bookings.length,
+    totalUsers: numberOrNull(data.total_users),
     bookings,
+    pagination: normalizePagination(response),
   };
+}
+
+export function normalizeBookingCalendar(response) {
+  const dates = new Set();
+  const counts = {};
+
+  const data = response?.data ?? response;
+  const rawList = Array.isArray(data)
+    ? data
+    : Array.isArray(data?.days)
+      ? data.days
+      : Array.isArray(data?.dates)
+        ? data.dates
+        : Array.isArray(data?.calendar)
+          ? data.calendar
+          : Array.isArray(data?.items)
+            ? data.items
+            : [];
+
+  rawList.forEach((entry) => {
+    if (typeof entry === 'string') {
+      const key = entry.trim().slice(0, 10);
+      if (/^\d{4}-\d{2}-\d{2}$/.test(key)) dates.add(key);
+      return;
+    }
+    if (entry && typeof entry === 'object') {
+      if (entry.has_bookings === false) return;
+      const rawDate = typeof entry.date === 'string' ? entry.date.trim().slice(0, 10) : '';
+      if (!/^\d{4}-\d{2}-\d{2}$/.test(rawDate)) return;
+      const count = numberOrNull(entry.total_bookings ?? entry.bookings ?? entry.count);
+      if (count !== null) {
+        counts[rawDate] = count;
+        if (count > 0) dates.add(rawDate);
+      } else {
+        dates.add(rawDate);
+      }
+    }
+  });
+
+  return { dates, counts };
 }

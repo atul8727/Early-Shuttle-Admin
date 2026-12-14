@@ -1,3 +1,5 @@
+const SCHEDULE_BOOKINGS_BASE = (scheduleId) => `/admin/schedule-master/${scheduleId}`;
+
 /**
  * Backend routes, relative to VITE_API_BASE_URL.
  * Every backend route lives here, grouped by module. A module's service file imports from this object.
@@ -78,8 +80,10 @@ export const API_ENDPOINTS = {
   schedules: {
     list: '/admin/schedule-master',
     detail: (scheduleId) => `/admin/schedule-master/${scheduleId}`,
-    bookingStats: (scheduleId) => `/admin/schedule-master/${scheduleId}/booking-stats`,
-    bookingUsers: (scheduleId) => `/admin/schedule-master/${scheduleId}/booking-users`,
+    bookingStats: (scheduleId) => `${SCHEDULE_BOOKINGS_BASE(scheduleId)}/booking-stats`,
+    bookingUsers: (scheduleId) => `${SCHEDULE_BOOKINGS_BASE(scheduleId)}/booking-users`,
+    bookingCalendar: (scheduleId) => `${SCHEDULE_BOOKINGS_BASE(scheduleId)}/booking-calendar`,
+    capacity: (scheduleId) => `${SCHEDULE_BOOKINGS_BASE(scheduleId)}/capacity`,
     export: '/admin/schedule-master/export',
   },
   bookings: {
