@@ -25,6 +25,7 @@ export const API_ENDPOINTS = {
     metadata: '/admin/route/metadata',
     export: '/admin/route/export',
     import: '/admin/route/import',
+    importSample: '/admin/route/import/sample',
     create: '/admin/route',
     detail: (routeId) => `/admin/route/${routeId}`,
   },
@@ -32,6 +33,7 @@ export const API_ENDPOINTS = {
     list: '/admin/stop',
     export: '/admin/stop/export',
     import: '/admin/stop/import',
+    importSample: '/admin/stop/import/sample',
     detail: (stopId) => `/admin/stop/${stopId}`,
   },
   vehicles: {

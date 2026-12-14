@@ -30,4 +30,11 @@ export const stopManagementService = {
     formData.append('file', file);
     return apiClient.post(API_ENDPOINTS.stops.import, formData, options);
   },
+
+  downloadSample: (options = {}) =>
+    apiClient.get(API_ENDPOINTS.stops.importSample, {
+      headers: JSON_HEADERS,
+      ...options,
+      responseType: 'blob',
+    }),
 };

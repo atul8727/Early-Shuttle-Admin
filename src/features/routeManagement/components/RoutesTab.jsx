@@ -14,7 +14,6 @@ import { CopyableText } from '@/components/ui/CopyableText';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/Select';
 import { Switch } from '@/components/ui/Switch';
 import { ROUTE_PAGE_SIZE, ROUTE_STATUS_OPTIONS } from '@/config/routeManagement/routeManagement.config';
-import { ImportCsvDialog } from '@/features/routeManagement/components/ImportCsvDialog';
 import { useRouteManagement } from '@/hooks/routeManagement/useRouteManagement';
 import { ROUTES } from '@/routes/routeConfig';
 import { getErrorMessage } from '@/services/api/apiError';
@@ -27,7 +26,6 @@ export function RoutesTab() {
   const [status, setStatus] = useState('ALL');
   const [busyId, setBusyId] = useState(null);
   const [exporting, setExporting] = useState(false);
-  const [importOpen, setImportOpen] = useState(false);
   const [statusTarget, setStatusTarget] = useState(null);
   const deferredSearch = useDeferredValue(search);
 
@@ -201,9 +199,11 @@ export function RoutesTab() {
           }
           actions={
             <>
-              <Button type="button" variant="outline" onClick={() => setImportOpen(true)}>
-                <Upload />
-                Import CSV
+              <Button asChild variant="outline">
+                <Link to={ROUTES.routeImport}>
+                  <Upload />
+                  Import CSV
+                </Link>
               </Button>
               <Button
                 type="button"
@@ -272,14 +272,6 @@ export function RoutesTab() {
         confirmLabel="Confirm"
         cancelLabel="Cancel"
         onConfirm={handleConfirmStatus}
-      />
-
-      <ImportCsvDialog
-        open={importOpen}
-        onOpenChange={setImportOpen}
-        title="Import Routes"
-        onUpload={(file) => routeManagementService.import(file)}
-        onSuccess={() => refresh()}
       />
     </>
   );

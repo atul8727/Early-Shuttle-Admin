@@ -35,4 +35,10 @@ export const routeManagementService = {
     formData.append('file', file);
     return apiClient.post(API_ENDPOINTS.routes.import, formData, options);
   },
+  downloadSample: (options = {}) =>
+    apiClient.get(API_ENDPOINTS.routes.importSample, {
+      headers: JSON_HEADERS,
+      ...options,
+      responseType: 'blob',
+    }),
 };

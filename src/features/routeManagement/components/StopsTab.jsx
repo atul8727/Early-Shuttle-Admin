@@ -1,5 +1,6 @@
 import { Download, MapPin, Pencil, Plus, RotateCcw, Upload } from 'lucide-react';
 import { useDeferredValue, useMemo, useState } from 'react';
+import { Link } from 'react-router';
 import { toast } from 'sonner';
 import { DataTable } from '@/components/data-display/DataTable';
 import { Pagination } from '@/components/data-display/Pagination';
@@ -22,9 +23,9 @@ import {
   getStopTypeBadgeVariant,
   getStopTypeLabel,
 } from '@/config/routeManagement/routeManagement.config';
-import { ImportCsvDialog } from '@/features/routeManagement/components/ImportCsvDialog';
 import { StopFormDialog } from '@/features/routeManagement/components/StopFormDialog';
 import { useStops } from '@/hooks/routeManagement/useStops';
+import { ROUTES } from '@/routes/routeConfig';
 import { getErrorMessage } from '@/services/api/apiError';
 import { stopManagementService } from '@/services/routeManagement/stopManagement.service';
 import { downloadBlob } from '@/utils/downloadBlob';
@@ -34,7 +35,6 @@ export function StopsTab({ createOpen = false, onCreateOpenChange }) {
   const [search, setSearch] = useState('');
   const [stopType, setStopType] = useState('ALL');
   const [exporting, setExporting] = useState(false);
-  const [importOpen, setImportOpen] = useState(false);
   const [editTarget, setEditTarget] = useState(null);
   const deferredSearch = useDeferredValue(search);
 
@@ -205,9 +205,11 @@ export function StopsTab({ createOpen = false, onCreateOpenChange }) {
           }
           actions={
             <>
-              <Button type="button" variant="outline" onClick={() => setImportOpen(true)}>
-                <Upload />
-                Import CSV
+              <Button asChild variant="outline">
+                <Link to={ROUTES.stopImport}>
+                  <Upload />
+                  Import CSV
+                </Link>
               </Button>
               <Button
                 type="button"
@@ -261,14 +263,6 @@ export function StopsTab({ createOpen = false, onCreateOpenChange }) {
         onOpenChange={handleDialogOpenChange}
         mode={isEditMode ? 'edit' : 'create'}
         stop={editTarget}
-        onSuccess={() => refresh()}
-      />
-
-      <ImportCsvDialog
-        open={importOpen}
-        onOpenChange={setImportOpen}
-        title="Import Stops"
-        onUpload={(file) => stopManagementService.import(file)}
         onSuccess={() => refresh()}
       />
     </>
