@@ -1,4 +1,4 @@
-import { UserCheck, Users, UserX } from 'lucide-react';
+import { UserCheck, UserPlus, Users, UserX } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 import { StatCard } from '@/components/data-display/StatCard';
 import { formatNumber } from '@/lib/format';
@@ -29,12 +29,38 @@ export function UserOverview({ analytics, loading, activeTab }) {
     setListKind((current) => (current === kind ? null : kind));
   };
 
+  const userCards = [
+    {
+      kind: 'today-registered',
+      label: 'Registered today',
+      value: `+${formatNumber(users.todayRegistered)}`,
+      icon: UserPlus,
+      tone: 'primary',
+      hint: 'New signups today · View list',
+    },
+    {
+      kind: 'active',
+      label: 'Active users',
+      value: formatNumber(users.active),
+      icon: UserCheck,
+      tone: 'success',
+      hint: 'Rode in last 10 days · View list',
+    },
+    {
+      kind: 'non-active',
+      label: 'Non-active users',
+      value: formatNumber(users.nonActive),
+      icon: UserX,
+      tone: 'neutral',
+      hint: 'No ride in last 10 days · View list',
+    },
+  ];
+
   return (
     <div className="space-y-4">
       <HeroStat
         label="Total users"
         value={formatNumber(users.total)}
-        hint={`+${formatNumber(users.todayRegistered)} registered today`}
         icon={Users}
         tone="primary"
         loading={loading}
@@ -48,50 +74,34 @@ export function UserOverview({ analytics, loading, activeTab }) {
         />
       </HeroStat>
 
-      <div className="grid gap-4 sm:grid-cols-2">
-        <button
-          type="button"
-          onClick={() => toggleKind('active')}
-          aria-pressed={listKind === 'active'}
-          className="block w-full rounded-card text-left focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
-        >
-          <StatCard
-            label="Active users"
-            value={formatNumber(users.active)}
-            icon={UserCheck}
-            tone="success"
-            hint="Rode in last 10 days · View list"
-            loading={loading}
-            className={cn(
-              'h-full transition-colors',
-              listKind === 'active'
-                ? 'border-primary bg-primary-soft/20 ring-2 ring-primary/25'
-                : 'hover:border-primary/60',
-            )}
-          />
-        </button>
-
-        <button
-          type="button"
-          onClick={() => toggleKind('non-active')}
-          aria-pressed={listKind === 'non-active'}
-          className="block w-full rounded-card text-left focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
-        >
-          <StatCard
-            label="Non-active users"
-            value={formatNumber(users.nonActive)}
-            icon={UserX}
-            tone="neutral"
-            hint="No ride in last 10 days · View list"
-            loading={loading}
-            className={cn(
-              'h-full transition-colors',
-              listKind === 'non-active'
-                ? 'border-primary bg-primary-soft/20 ring-2 ring-primary/25'
-                : 'hover:border-primary/60',
-            )}
-          />
-        </button>
+      <div className="grid gap-4 md:grid-cols-3">
+        {userCards.map((card) => {
+          const isSelected = listKind === card.kind;
+          return (
+            <button
+              key={card.kind}
+              type="button"
+              onClick={() => toggleKind(card.kind)}
+              aria-pressed={isSelected}
+              className="block w-full rounded-card text-left focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+            >
+              <StatCard
+                label={card.label}
+                value={card.value}
+                icon={card.icon}
+                tone={card.tone}
+                hint={card.hint}
+                loading={loading}
+                className={cn(
+                  'h-full transition-colors',
+                  isSelected
+                    ? 'border-primary bg-primary-soft/20 ring-2 ring-primary/25'
+                    : 'hover:border-primary/60',
+                )}
+              />
+            </button>
+          );
+        })}
       </div>
 
       {listKind ? (

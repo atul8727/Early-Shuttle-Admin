@@ -12,6 +12,16 @@ function fetchDashboardUsers(endpoint, { page = 1, limit = 10, search = '' } = {
   });
 }
 
+function exportDashboardUsers(endpoint, { search = '' } = {}, options = {}) {
+  return apiClient.get(endpoint, {
+    ...options,
+    query: {
+      search: typeof search === 'string' && search.trim() ? search.trim() : undefined,
+    },
+    responseType: 'blob',
+  });
+}
+
 export const dashboardService = {
   /** GET /admin/dashboard/analytics */
   getAnalytics: ({ signal } = {}) => apiClient.get(API_ENDPOINTS.dashboard.analytics, { signal }),
@@ -23,4 +33,16 @@ export const dashboardService = {
   /** GET /admin/dashboard/users/non-active */
   getNonActiveUsers: (query, options) =>
     fetchDashboardUsers(API_ENDPOINTS.dashboard.nonActiveUsers, query, options),
+
+  /** GET /admin/dashboard/users/today-registered */
+  getTodayRegisteredUsers: (query, options) =>
+    fetchDashboardUsers(API_ENDPOINTS.dashboard.todayRegisteredUsers, query, options),
+
+  /** GET /admin/dashboard/users/today-registered/export */
+  exportTodayRegisteredUsers: (params, options) =>
+    exportDashboardUsers(API_ENDPOINTS.dashboard.exportTodayRegisteredUsers, params, options),
+
+  /** GET /admin/dashboard/users/non-active/export */
+  exportNonActiveUsers: (params, options) =>
+    exportDashboardUsers(API_ENDPOINTS.dashboard.exportNonActiveUsers, params, options),
 };
