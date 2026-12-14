@@ -1,5 +1,16 @@
 import { format } from 'date-fns';
-import { ChevronLeft, ChevronRight, UserCheck, Users, UserX, X } from 'lucide-react';
+import {
+  ChevronLeft,
+  ChevronRight,
+  Download,
+  UserCheck,
+  UserPlus,
+  Users,
+  UserX,
+  X,
+} from 'lucide-react';
+import { useState } from 'react';
+import { toast } from 'sonner';
 import { DataTable } from '@/components/data-display/DataTable';
 import { EmptyState } from '@/components/feedback/EmptyState';
 import { SearchInput } from '@/components/forms/SearchInput';
@@ -7,6 +18,9 @@ import { Button } from '@/components/ui/Button';
 import { Card } from '@/components/ui/Card';
 import { useDashboardUsers } from '@/hooks/dashboard/useDashboardUsers';
 import { formatNumber } from '@/lib/format';
+import { getErrorMessage } from '@/services/api/apiError';
+import { dashboardService } from '@/services/dashboard/dashboard.service';
+import { downloadBlob } from '@/utils/downloadBlob';
 
 function formatDashboardDate(value, fallback = '—') {
   if (!value) return fallback;
@@ -15,16 +29,63 @@ function formatDashboardDate(value, fallback = '—') {
   return format(parsed, 'dd MMM yyyy');
 }
 
+const PANEL_META = {
+  'today-registered': {
+    icon: UserPlus,
+    title: 'Registered today',
+    subtitle: 'Users who registered today.',
+    badgeClass:
+      'mt-0.5 flex size-9 shrink-0 items-center justify-center rounded-lg bg-primary-soft text-primary-text',
+    emptyTitle: 'No users found',
+    emptyDescription: 'No users registered today.',
+    exportUsers: dashboardService.exportTodayRegisteredUsers,
+    filenamePrefix: 'today-registered-users',
+    successToast: 'Today registered users CSV downloaded.',
+  },
+  active: {
+    icon: UserCheck,
+    title: 'Active users',
+    subtitle: 'Users who completed at least one ride in the last 10 days.',
+    badgeClass:
+      'mt-0.5 flex size-9 shrink-0 items-center justify-center rounded-lg bg-success/12 text-success',
+    emptyTitle: 'No users found',
+    emptyDescription: 'No users matched this segment.',
+  },
+  'non-active': {
+    icon: UserX,
+    title: 'Non-active users',
+    subtitle: 'Users with no ride in the last 10 days.',
+    badgeClass:
+      'mt-0.5 flex size-9 shrink-0 items-center justify-center rounded-lg bg-muted text-muted-foreground',
+    emptyTitle: 'No users found',
+    emptyDescription: 'No users matched this segment.',
+    exportUsers: dashboardService.exportNonActiveUsers,
+    filenamePrefix: 'non-active-users',
+    successToast: 'Non-active users CSV downloaded.',
+  },
+};
+
 export function UserListPanel({ kind, onClose }) {
   const { users, pagination, page, search, setPage, setSearch, loading, error, refetch } =
     useDashboardUsers(kind);
+  const [exporting, setExporting] = useState(false);
 
-  const isActiveList = kind === 'active';
-  const Icon = isActiveList ? UserCheck : UserX;
-  const title = isActiveList ? 'Active users' : 'Non-active users';
-  const subtitle = isActiveList
-    ? 'Users who completed at least one ride in the last 10 days.'
-    : 'Users with no ride in the last 10 days.';
+  const meta = PANEL_META[kind] ?? PANEL_META['non-active'];
+  const Icon = meta.icon;
+
+  const handleExport = async () => {
+    if (!meta.exportUsers || exporting) return;
+    setExporting(true);
+    try {
+      const blob = await meta.exportUsers({ search });
+      downloadBlob(blob, `${meta.filenamePrefix}-${format(new Date(), 'yyyy-MM-dd')}.csv`);
+      toast.success(meta.successToast);
+    } catch (exportError) {
+      toast.error(getErrorMessage(exportError));
+    } finally {
+      setExporting(false);
+    }
+  };
 
   const currentPage = pagination?.page ?? page;
   const totalPages = pagination?.total_pages ?? 0;
@@ -74,18 +135,12 @@ export function UserListPanel({ kind, onClose }) {
     <Card className="overflow-hidden">
       <div className="flex flex-col gap-4 border-b border-border px-4 py-4 sm:flex-row sm:items-center sm:justify-between sm:px-6">
         <div className="flex items-start gap-3">
-          <span
-            className={
-              isActiveList
-                ? 'mt-0.5 flex size-9 shrink-0 items-center justify-center rounded-lg bg-success/12 text-success'
-                : 'mt-0.5 flex size-9 shrink-0 items-center justify-center rounded-lg bg-muted text-muted-foreground'
-            }
-          >
+          <span className={meta.badgeClass}>
             <Icon className="size-4" aria-hidden="true" />
           </span>
           <div>
-            <h3 className="font-display text-base font-semibold text-foreground">{title}</h3>
-            <p className="text-xs text-muted-foreground">{subtitle}</p>
+            <h3 className="font-display text-base font-semibold text-foreground">{meta.title}</h3>
+            <p className="text-xs text-muted-foreground">{meta.subtitle}</p>
           </div>
         </div>
 
@@ -97,6 +152,19 @@ export function UserListPanel({ kind, onClose }) {
             placeholder="Search name, phone or email"
             className="w-full sm:w-64"
           />
+          {meta.exportUsers ? (
+            <Button
+              type="button"
+              variant="primary"
+              size="sm"
+              loading={exporting}
+              disabled={exporting}
+              onClick={handleExport}
+            >
+              <Download />
+              Export CSV
+            </Button>
+          ) : null}
           <Button type="button" variant="outline" size="sm" onClick={onClose}>
             <X />
             Close
@@ -113,11 +181,11 @@ export function UserListPanel({ kind, onClose }) {
         emptyState={
           <EmptyState
             icon={Users}
-            title="No users found"
+            title={meta.emptyTitle}
             description={
               search.trim()
                 ? 'Try a different name, phone number, or email.'
-                : 'No users matched this segment.'
+                : meta.emptyDescription
             }
           />
         }

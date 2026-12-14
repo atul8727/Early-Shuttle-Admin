@@ -14,6 +14,9 @@ export const API_ENDPOINTS = {
     analytics: '/admin/dashboard/analytics',
     activeUsers: '/admin/dashboard/users/active',
     nonActiveUsers: '/admin/dashboard/users/non-active',
+    todayRegisteredUsers: '/admin/dashboard/users/today-registered',
+    exportTodayRegisteredUsers: '/admin/dashboard/users/today-registered/export',
+    exportNonActiveUsers: '/admin/dashboard/users/non-active/export',
   },
   users: {
     list: '/admin/user',
