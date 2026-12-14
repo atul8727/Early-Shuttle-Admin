@@ -9,7 +9,6 @@ import {
 } from 'lucide-react';
 import { useDeferredValue, useMemo, useState } from 'react';
 import { Link, useParams } from 'react-router';
-import { toast } from 'sonner';
 import { PageContainer } from '@/components/common/PageContainer';
 import { PageHeader } from '@/components/common/PageHeader';
 import { DataTable } from '@/components/data-display/DataTable';
@@ -26,7 +25,12 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/Select';
-import { SCHEDULE_PAGE_SIZE } from '@/config/scheduleMaster/scheduleMaster.config';
+import {
+  BOOKING_STATS_CLIENT_FILTERS,
+  SCHEDULE_PAGE_SIZE,
+} from '@/config/scheduleMaster/scheduleMaster.config';
+import { BookingDateRangePicker } from '@/features/scheduleMaster/components/BookingDateRangePicker';
+import { CapacityEditDialog } from '@/features/scheduleMaster/components/CapacityEditDialog';
 import { useSchedule } from '@/hooks/scheduleMaster/useSchedule';
 import { useScheduleBookingStats } from '@/hooks/scheduleMaster/useScheduleBookingStats';
 
@@ -41,14 +45,24 @@ function getAvailabilityVariant(status) {
 export default function ScheduleBookingsPage() {
   const { routeId, scheduleId } = useParams();
   const [page, setPage] = useState(1);
+  const [fromDate, setFromDate] = useState('');
+  const [toDate, setToDate] = useState('');
+  const [capacityTarget, setCapacityTarget] = useState(null);
+
   const [search, setSearch] = useState('');
   const [availabilityFilter, setAvailabilityFilter] = useState('ALL');
   const deferredSearch = useDeferredValue(search);
 
   const { data: schedule } = useSchedule(scheduleId);
-  const { data, loading, error, refresh } = useScheduleBookingStats(scheduleId);
+  const { data, loading, error, refresh } = useScheduleBookingStats(scheduleId, {
+    page,
+    limit: SCHEDULE_PAGE_SIZE,
+    from: fromDate,
+    to: toDate,
+  });
 
   const stats = useMemo(() => data?.stats ?? [], [data?.stats]);
+  const pagination = data?.pagination ?? null;
 
   const availabilityOptions = useMemo(() => {
     const unique = new Set(stats.map((item) => item.vehicleAvailabilityStatus).filter(Boolean));
@@ -56,6 +70,7 @@ export default function ScheduleBookingsPage() {
   }, [stats]);
 
   const filteredStats = useMemo(() => {
+    if (!BOOKING_STATS_CLIENT_FILTERS) return stats;
     const term = deferredSearch.trim().toLowerCase();
     return stats.filter((item) => {
       if (
@@ -74,27 +89,37 @@ export default function ScheduleBookingsPage() {
     });
   }, [availabilityFilter, deferredSearch, stats]);
 
-  const totalPages = Math.max(1, Math.ceil(filteredStats.length / SCHEDULE_PAGE_SIZE));
-  const safePage = Math.min(page, totalPages);
+  const rows = BOOKING_STATS_CLIENT_FILTERS ? filteredStats : stats;
+  const hasClientFilters =
+    BOOKING_STATS_CLIENT_FILTERS && (Boolean(search.trim()) || availabilityFilter !== 'ALL');
+  const hasDateFilter = Boolean(fromDate || toDate);
 
-  const paginatedStats = useMemo(() => {
-    const start = (safePage - 1) * SCHEDULE_PAGE_SIZE;
-    return filteredStats.slice(start, start + SCHEDULE_PAGE_SIZE);
-  }, [filteredStats, safePage]);
-
-  const hasFilters = Boolean(search.trim()) || availabilityFilter !== 'ALL';
-
-  const resetFilters = () => {
+  const resetClientFilters = () => {
     setPage(1);
     setSearch('');
     setAvailabilityFilter('ALL');
   };
 
-  const handleCapacityEdit = () => {
-    toast.info('Capacity edit will be integrated soon.');
+  const handleApplyDates = ({ from, to }) => {
+    setFromDate(from);
+    setToDate(to);
+    setPage(1);
+  };
+
+  const handleClearDates = () => {
+    setFromDate('');
+    setToDate('');
+    setPage(1);
+  };
+
+  const handleCapacityEdit = (stat) => {
+    setCapacityTarget(stat);
   };
 
   const effectiveRouteId = routeId || schedule?.routeId;
+  const scheduleHeaderSubtitle = schedule
+    ? `${schedule.route?.name || 'Route'} · ${schedule.vehicle?.vehicleNumber || 'N/A'}`
+    : '';
 
   const columns = [
     {
@@ -204,7 +229,7 @@ export default function ScheduleBookingsPage() {
               </span>
               <div>
                 <p className="font-display text-base font-semibold text-foreground">
-                  {schedule.route?.name || 'Route'} · {schedule.vehicle?.vehicleNumber || 'N/A'}
+                  {scheduleHeaderSubtitle}
                 </p>
                 <p className="mt-1 text-xs text-muted-foreground">
                   {schedule.startTimeLabel} → {schedule.reachTimeLabel} · Driver:{' '}
@@ -244,48 +269,57 @@ export default function ScheduleBookingsPage() {
         </div>
 
         <TableToolbar
-          search={search}
-          onSearchChange={(val) => {
-            setPage(1);
-            setSearch(val);
-          }}
+          search={BOOKING_STATS_CLIENT_FILTERS ? search : undefined}
+          onSearchChange={
+            BOOKING_STATS_CLIENT_FILTERS
+              ? (val) => {
+                  setSearch(val);
+                }
+              : undefined
+          }
           searchPlaceholder="Search by date, day, or status"
           filters={
             <div className="flex flex-wrap items-center gap-2">
-              <Select
-                value={availabilityFilter}
-                onValueChange={(val) => {
-                  setPage(1);
-                  setAvailabilityFilter(val);
-                }}
-              >
-                <SelectTrigger className="w-44">
-                  <SelectValue />
-                </SelectTrigger>
-                <SelectContent>
-                  {availabilityOptions.map((option) => (
-                    <SelectItem key={option} value={option}>
-                      {option === 'ALL' ? 'All Availability' : option}
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
+              <BookingDateRangePicker
+                scheduleId={scheduleId}
+                fromDate={fromDate}
+                toDate={toDate}
+                onApply={handleApplyDates}
+                onClear={handleClearDates}
+              />
 
-              {hasFilters ? (
-                <Button type="button" variant="ghost" size="sm" onClick={resetFilters}>
-                  <RotateCcw />
-                  Reset
-                </Button>
+              {BOOKING_STATS_CLIENT_FILTERS ? (
+                <>
+                  <Select
+                    value={availabilityFilter}
+                    onValueChange={(val) => {
+                      setAvailabilityFilter(val);
+                    }}
+                  >
+                    <SelectTrigger className="w-44">
+                      <SelectValue />
+                    </SelectTrigger>
+                    <SelectContent>
+                      {availabilityOptions.map((option) => (
+                        <SelectItem key={option} value={option}>
+                          {option === 'ALL' ? 'All Availability' : option}
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+
+                  {hasClientFilters ? (
+                    <Button type="button" variant="ghost" size="sm" onClick={resetClientFilters}>
+                      <RotateCcw />
+                      Reset
+                    </Button>
+                  ) : null}
+                </>
               ) : null}
             </div>
           }
           actions={
-            <Button
-              type="button"
-              variant="outline"
-              onClick={refresh}
-              disabled={loading}
-            >
+            <Button type="button" variant="outline" onClick={refresh} disabled={loading}>
               <RefreshCw className={loading ? 'animate-spin' : ''} />
               Refresh
             </Button>
@@ -294,7 +328,7 @@ export default function ScheduleBookingsPage() {
 
         <DataTable
           columns={columns}
-          data={paginatedStats}
+          data={rows}
           loading={loading && !data}
           error={error}
           onRetry={refresh}
@@ -303,24 +337,36 @@ export default function ScheduleBookingsPage() {
               icon={CalendarCheck}
               title="No booking statistics found"
               description={
-                hasFilters
-                  ? 'Try adjusting your search or availability filter.'
+                hasDateFilter || hasClientFilters
+                  ? 'Try adjusting your date range or filters.'
                   : 'No upcoming booking statistics are available for this schedule yet.'
               }
             />
           }
         />
 
-        {!error && filteredStats.length > 0 && (
+        {!error && pagination && pagination.totalPages > 1 ? (
           <Pagination
-            page={safePage}
-            totalPages={totalPages}
-            totalItems={filteredStats.length}
-            pageSize={SCHEDULE_PAGE_SIZE}
+            page={pagination.page}
+            totalPages={pagination.totalPages}
+            totalItems={pagination.total}
+            pageSize={pagination.limit}
             onPageChange={setPage}
           />
-        )}
+        ) : null}
       </Card>
+
+      <CapacityEditDialog
+        key={`${capacityTarget?.id ?? 'none'}-${Boolean(capacityTarget)}`}
+        open={Boolean(capacityTarget)}
+        onOpenChange={(nextOpen) => {
+          if (!nextOpen) setCapacityTarget(null);
+        }}
+        scheduleId={scheduleId}
+        subtitle={scheduleHeaderSubtitle}
+        stat={capacityTarget}
+        onSuccess={refresh}
+      />
     </PageContainer>
   );
 }

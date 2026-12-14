@@ -43,6 +43,7 @@ export default defineConfig(({ mode }) => {
     optimizeDeps: {
       include: [
         'react',
+        'react-day-picker',
         'react-dom',
         'react-dom/client',
         'react-router',

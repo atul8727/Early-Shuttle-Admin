@@ -17,9 +17,10 @@ export const scheduleMasterService = {
       ...options,
     }),
 
-  bookingStats: (scheduleId, options) =>
+  bookingStats: (scheduleId, query, options) =>
     apiClient.get(API_ENDPOINTS.schedules.bookingStats(scheduleId), {
       headers: JSON_HEADERS,
+      query,
       ...options,
     }),
 
@@ -29,6 +30,16 @@ export const scheduleMasterService = {
       query,
       ...options,
     }),
+
+  bookingCalendar: (scheduleId, query, options) =>
+    apiClient.get(API_ENDPOINTS.schedules.bookingCalendar(scheduleId), {
+      headers: JSON_HEADERS,
+      query,
+      ...options,
+    }),
+
+  updateSeatCapacity: (scheduleId, payload, options) =>
+    apiClient.patch(API_ENDPOINTS.schedules.capacity(scheduleId), payload, options),
 
   create: (payload, options) =>
     apiClient.post(API_ENDPOINTS.schedules.list, payload, options),

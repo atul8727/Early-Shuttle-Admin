@@ -7,7 +7,7 @@ import {
   Users,
 } from 'lucide-react';
 import { useDeferredValue, useMemo, useState } from 'react';
-import { Link, useParams } from 'react-router';
+import { Link, useParams, useSearchParams } from 'react-router';
 import { PageContainer } from '@/components/common/PageContainer';
 import { PageHeader } from '@/components/common/PageHeader';
 import { DataTable } from '@/components/data-display/DataTable';
@@ -25,7 +25,12 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/Select';
-import { SCHEDULE_PAGE_SIZE } from '@/config/scheduleMaster/scheduleMaster.config';
+import {
+  BOOKING_DATE_QUERY_PARAMS,
+  BOOKING_STATS_CLIENT_FILTERS,
+  SCHEDULE_PAGE_SIZE,
+} from '@/config/scheduleMaster/scheduleMaster.config';
+import { BookingDateRangePicker } from '@/features/scheduleMaster/components/BookingDateRangePicker';
 import { useSchedule } from '@/hooks/scheduleMaster/useSchedule';
 import { useScheduleBookingUsers } from '@/hooks/scheduleMaster/useScheduleBookingUsers';
 import { formatScheduleDate } from '@/services/scheduleMaster/scheduleMaster.mapper';
@@ -50,19 +55,38 @@ function getBookingStatusVariant(status) {
 
 export default function ScheduleBookingUsersPage() {
   const { routeId, scheduleId, date } = useParams();
+  const [searchParams, setSearchParams] = useSearchParams();
+
+  const queryFrom = searchParams.get(BOOKING_DATE_QUERY_PARAMS.from)?.trim() ?? '';
+  const queryTo = searchParams.get(BOOKING_DATE_QUERY_PARAMS.to)?.trim() ?? '';
+  const hasQueryRange = Boolean(queryFrom || queryTo);
+
+  const activeFrom = hasQueryRange ? queryFrom : (date ?? '');
+  const activeTo = hasQueryRange ? queryTo : (date ?? '');
+
   const [page, setPage] = useState(1);
+  const [prevRangeKey, setPrevRangeKey] = useState(`${activeFrom}:${activeTo}`);
   const [search, setSearch] = useState('');
   const [statusFilter, setStatusFilter] = useState('ALL');
   const deferredSearch = useDeferredValue(search);
 
+  const currentRangeKey = `${activeFrom}:${activeTo}`;
+  if (currentRangeKey !== prevRangeKey) {
+    setPrevRangeKey(currentRangeKey);
+    setPage(1);
+  }
+
   const { data: schedule } = useSchedule(scheduleId);
-  const { data, loading, error, refresh } = useScheduleBookingUsers(
-    scheduleId,
-    date,
-    Boolean(scheduleId && date),
-  );
+  const { data, loading, error, refresh } = useScheduleBookingUsers(scheduleId, {
+    from: activeFrom,
+    to: activeTo,
+    page,
+    limit: SCHEDULE_PAGE_SIZE,
+    enabled: Boolean(scheduleId && (activeFrom || activeTo)),
+  });
 
   const bookings = useMemo(() => data?.bookings ?? [], [data?.bookings]);
+  const pagination = data?.pagination ?? null;
 
   const statusOptions = useMemo(() => {
     const unique = new Set(bookings.map((item) => item.status).filter(Boolean));
@@ -70,6 +94,7 @@ export default function ScheduleBookingUsersPage() {
   }, [bookings]);
 
   const filteredBookings = useMemo(() => {
+    if (!BOOKING_STATS_CLIENT_FILTERS) return bookings;
     const term = deferredSearch.trim().toLowerCase();
     return bookings.filter((item) => {
       if (statusFilter !== 'ALL' && item.status !== statusFilter) return false;
@@ -84,26 +109,49 @@ export default function ScheduleBookingUsersPage() {
     });
   }, [bookings, deferredSearch, statusFilter]);
 
-  const totalPages = Math.max(1, Math.ceil(filteredBookings.length / SCHEDULE_PAGE_SIZE));
-  const safePage = Math.min(page, totalPages);
-
-  const paginatedBookings = useMemo(() => {
-    const start = (safePage - 1) * SCHEDULE_PAGE_SIZE;
-    return filteredBookings.slice(start, start + SCHEDULE_PAGE_SIZE);
-  }, [filteredBookings, safePage]);
-
-  const hasFilters = Boolean(search.trim()) || statusFilter !== 'ALL';
+  const rows = BOOKING_STATS_CLIENT_FILTERS ? filteredBookings : bookings;
+  const hasFilters =
+    BOOKING_STATS_CLIENT_FILTERS && (Boolean(search.trim()) || statusFilter !== 'ALL');
 
   const resetFilters = () => {
-    setPage(1);
     setSearch('');
     setStatusFilter('ALL');
   };
 
+  const handleApplyRange = ({ from, to }) => {
+    const nextParams = new URLSearchParams(searchParams);
+    if (from) nextParams.set(BOOKING_DATE_QUERY_PARAMS.from, from);
+    else nextParams.delete(BOOKING_DATE_QUERY_PARAMS.from);
+    if (to) nextParams.set(BOOKING_DATE_QUERY_PARAMS.to, to);
+    else nextParams.delete(BOOKING_DATE_QUERY_PARAMS.to);
+    setPage(1);
+    setSearchParams(nextParams, { replace: true });
+  };
+
+  const handleClearRange = () => {
+    const nextParams = new URLSearchParams(searchParams);
+    nextParams.delete(BOOKING_DATE_QUERY_PARAMS.from);
+    nextParams.delete(BOOKING_DATE_QUERY_PARAMS.to);
+    setPage(1);
+    setSearchParams(nextParams, { replace: true });
+  };
+
   const effectiveRouteId = routeId || schedule?.routeId;
-  const dateLabel = data?.dateLabel || formatScheduleDate(date, 'dd MMM yyyy');
-  const dayLabel = formatScheduleDate(date, 'EEEE');
-  const totalUsers = data?.totalUsers ?? bookings.length;
+  const rangeSummaryLabel = useMemo(() => {
+    if (activeFrom && activeTo) {
+      if (activeFrom === activeTo) {
+        const label = formatScheduleDate(activeFrom, 'dd MMM yyyy');
+        const day = formatScheduleDate(activeFrom, 'EEEE');
+        return day && day !== 'N/A' ? `${label} (${day})` : label;
+      }
+      return `${formatScheduleDate(activeFrom, 'dd MMM yyyy')} - ${formatScheduleDate(activeTo, 'dd MMM yyyy')}`;
+    }
+    if (activeFrom) return `From ${formatScheduleDate(activeFrom, 'dd MMM yyyy')}`;
+    if (activeTo) return `Until ${formatScheduleDate(activeTo, 'dd MMM yyyy')}`;
+    return 'N/A';
+  }, [activeFrom, activeTo]);
+
+  const totalUsers = data?.totalUsers ?? pagination?.total ?? bookings.length;
 
   const columns = [
     {
@@ -151,7 +199,7 @@ export default function ScheduleBookingUsersPage() {
     <PageContainer>
       <PageHeader
         title="Booking Users"
-        description={`${dateLabel}${dayLabel && dayLabel !== 'N/A' ? ` (${dayLabel})` : ''} · View passenger bookings, pickup/drop stops, and ride statuses.`}
+        description={`${rangeSummaryLabel} · View passenger bookings, pickup/drop stops, and ride statuses.`}
         actions={
           <>
             <Button asChild variant="outline">
@@ -217,7 +265,7 @@ export default function ScheduleBookingUsersPage() {
                 Passenger Bookings
               </h2>
               <p className="text-xs text-muted-foreground">
-                Manifest for {dateLabel} ({date || 'N/A'})
+                Manifest for {rangeSummaryLabel}
               </p>
             </div>
           </div>
@@ -226,38 +274,53 @@ export default function ScheduleBookingUsersPage() {
         </div>
 
         <TableToolbar
-          search={search}
-          onSearchChange={(val) => {
-            setPage(1);
-            setSearch(val);
-          }}
+          search={BOOKING_STATS_CLIENT_FILTERS ? search : undefined}
+          onSearchChange={
+            BOOKING_STATS_CLIENT_FILTERS
+              ? (val) => {
+                  setSearch(val);
+                }
+              : undefined
+          }
           searchPlaceholder="Search booking ID, name, phone, or stop"
           filters={
             <div className="flex flex-wrap items-center gap-2">
-              <Select
-                value={statusFilter}
-                onValueChange={(val) => {
-                  setPage(1);
-                  setStatusFilter(val);
-                }}
-              >
-                <SelectTrigger className="w-44">
-                  <SelectValue />
-                </SelectTrigger>
-                <SelectContent>
-                  {statusOptions.map((option) => (
-                    <SelectItem key={option} value={option}>
-                      {option === 'ALL' ? 'All Status' : option}
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
+              <BookingDateRangePicker
+                scheduleId={scheduleId}
+                fromDate={activeFrom}
+                toDate={activeTo}
+                onApply={handleApplyRange}
+                onClear={handleClearRange}
+                showChipClear={hasQueryRange}
+              />
 
-              {hasFilters ? (
-                <Button type="button" variant="ghost" size="sm" onClick={resetFilters}>
-                  <RotateCcw />
-                  Reset
-                </Button>
+              {BOOKING_STATS_CLIENT_FILTERS ? (
+                <>
+                  <Select
+                    value={statusFilter}
+                    onValueChange={(val) => {
+                      setStatusFilter(val);
+                    }}
+                  >
+                    <SelectTrigger className="w-44">
+                      <SelectValue />
+                    </SelectTrigger>
+                    <SelectContent>
+                      {statusOptions.map((option) => (
+                        <SelectItem key={option} value={option}>
+                          {option === 'ALL' ? 'All Status' : option}
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+
+                  {hasFilters ? (
+                    <Button type="button" variant="ghost" size="sm" onClick={resetFilters}>
+                      <RotateCcw />
+                      Reset
+                    </Button>
+                  ) : null}
+                </>
               ) : null}
             </div>
           }
@@ -271,7 +334,7 @@ export default function ScheduleBookingUsersPage() {
 
         <DataTable
           columns={columns}
-          data={paginatedBookings}
+          data={rows}
           loading={loading && !data}
           error={error}
           onRetry={refresh}
@@ -282,21 +345,21 @@ export default function ScheduleBookingUsersPage() {
               description={
                 hasFilters
                   ? 'No passengers match the current search or status filter.'
-                  : 'There are no user bookings recorded for this schedule on this date.'
+                  : 'There are no user bookings recorded for this schedule in this date range.'
               }
             />
           }
         />
 
-        {!error && filteredBookings.length > 0 && (
+        {!error && pagination && pagination.totalPages > 1 ? (
           <Pagination
-            page={safePage}
-            totalPages={totalPages}
-            totalItems={filteredBookings.length}
-            pageSize={SCHEDULE_PAGE_SIZE}
+            page={pagination.page}
+            totalPages={pagination.totalPages}
+            totalItems={pagination.total}
+            pageSize={pagination.limit}
             onPageChange={setPage}
           />
-        )}
+        ) : null}
       </Card>
     </PageContainer>
   );
