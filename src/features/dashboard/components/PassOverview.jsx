@@ -1,135 +1,106 @@
+import { useMemo, useState } from 'react';
 import {
   AlarmClock,
   Ban,
   CalendarClock,
   Layers,
-  SlidersHorizontal,
   Ticket,
   TicketCheck,
   TicketX,
 } from 'lucide-react';
-import { useMemo, useState } from 'react';
 import { DataTable } from '@/components/data-display/DataTable';
 import { StatCard } from '@/components/data-display/StatCard';
+import { TONE_TILE } from '@/components/data-display/tones';
 import { EmptyState } from '@/components/feedback/EmptyState';
 import { SearchInput } from '@/components/forms/SearchInput';
 import { Badge } from '@/components/ui/Badge';
 import { Card } from '@/components/ui/Card';
-import {
-  SegmentedTabs,
-  SegmentedTabsList,
-  SegmentedTabsTrigger,
-} from '@/components/ui/SegmentedTabs';
 import { formatNumber, formatPercent } from '@/lib/format';
+import { cn } from '@/lib/utils';
 import { DistributionBar } from './DistributionBar';
 import { HeroStat } from './HeroStat';
-
-const PURCHASED_SCOPE_OPTIONS = [
-  { id: 'all', label: 'All' },
-  { id: 'normal', label: 'Normal' },
-  { id: 'custom', label: 'Custom' },
-];
-
-const CATEGORY_TABS = [
-  { id: 'passes', label: 'Standard Passes' },
-  { id: 'customPasses', label: 'Custom Passes' },
-];
 
 export function PassOverview({ analytics, loading }) {
   const { passes } = analytics;
   const { catalog, purchased, categoryWise } = passes;
+  const allPurchased = purchased.all;
 
-  const [purchasedScope, setPurchasedScope] = useState('all');
-  const [categoryTab, setCategoryTab] = useState('passes');
   const [categorySearch, setCategorySearch] = useState('');
 
-  const scopedPurchased = purchased[purchasedScope] ?? purchased.all;
   const totalPlans = catalog.passes.total + catalog.customPasses.total;
   const activePlans = catalog.passes.active + catalog.customPasses.active;
 
   const purchasedOther = Math.max(
-    scopedPurchased.total -
-      scopedPurchased.active -
-      scopedPurchased.expired -
-      scopedPurchased.disabled,
+    allPurchased.total - allPurchased.active - allPurchased.expired - allPurchased.disabled,
     0,
   );
 
-  const rawCategoryRows =
-    categoryTab === 'customPasses' ? categoryWise.customPasses : categoryWise.passes;
+  const activeCategoryRows = categoryWise.passes;
 
   const filteredCategories = useMemo(() => {
-    const term = categorySearch.trim().toLowerCase();
-    if (!term) return rawCategoryRows;
-    return rawCategoryRows.filter((item) => item.category.toLowerCase().includes(term));
-  }, [categorySearch, rawCategoryRows]);
+    const q = categorySearch.trim().toLowerCase();
+    if (!q) return activeCategoryRows;
+    return activeCategoryRows.filter((row) => row.category.toLowerCase().includes(q));
+  }, [activeCategoryRows, categorySearch]);
 
   const totalCategoryPurchases = useMemo(
-    () => rawCategoryRows.reduce((sum, item) => sum + item.totalPurchases, 0),
-    [rawCategoryRows],
+    () => activeCategoryRows.reduce((sum, row) => sum + (row.totalPurchases || 0), 0),
+    [activeCategoryRows],
   );
 
-  const categoryColumns = [
-    {
-      key: 'category',
-      header: 'Category',
-      className: 'min-w-48 font-semibold text-foreground',
-      cell: (item) => item.category,
-    },
-    {
-      key: 'totalPurchases',
-      header: 'Total Purchases',
-      align: 'right',
-      className: 'whitespace-nowrap font-semibold text-foreground',
-      cell: (item) => formatNumber(item.totalPurchases),
-    },
-    {
-      key: 'totalUsers',
-      header: 'Total Users',
-      align: 'right',
-      className: 'whitespace-nowrap text-foreground',
-      cell: (item) => formatNumber(item.totalUsers),
-    },
-    {
-      key: 'share',
-      header: 'Share',
-      align: 'right',
-      className: 'whitespace-nowrap',
-      cell: (item) => (
-        <Badge variant={item.totalPurchases > 0 ? 'primary' : 'neutral'}>
-          {formatPercent(item.totalPurchases, totalCategoryPurchases)}
-        </Badge>
-      ),
-    },
-  ];
+  const categoryColumns = useMemo(
+    () => [
+      {
+        key: 'category',
+        header: 'Category',
+        cell: (row) => <span className="font-semibold text-foreground">{row.category}</span>,
+      },
+      {
+        key: 'totalPurchases',
+        header: 'Total Purchases',
+        align: 'right',
+        cell: (row) => (
+          <span className="font-semibold tabular-nums text-foreground">
+            {formatNumber(row.totalPurchases)}
+          </span>
+        ),
+      },
+      {
+        key: 'totalUsers',
+        header: 'Total Users',
+        align: 'right',
+        cell: (row) => <span className="tabular-nums">{formatNumber(row.totalUsers)}</span>,
+      },
+      {
+        key: 'share',
+        header: 'Share',
+        align: 'right',
+        cell: (row) => (
+          <Badge variant="primary" className="tabular-nums">
+            {formatPercent(row.totalPurchases, totalCategoryPurchases)}
+          </Badge>
+        ),
+      },
+    ],
+    [totalCategoryPurchases],
+  );
 
   return (
     <div className="space-y-4">
       <HeroStat
         label="Purchased passes"
-        value={formatNumber(scopedPurchased.total)}
+        value={formatNumber(allPurchased.total)}
         hint={`${formatNumber(totalPlans)} pass plans · ${formatNumber(activePlans)} active`}
         icon={Ticket}
         tone="info"
         loading={loading}
-        aside={
-          <SegmentedTabs value={purchasedScope} onValueChange={setPurchasedScope}>
-            <SegmentedTabsList className="grid-cols-3">
-              {PURCHASED_SCOPE_OPTIONS.map((option) => (
-                <SegmentedTabsTrigger key={option.id} value={option.id} className="px-3 text-xs">
-                  {option.label}
-                </SegmentedTabsTrigger>
-              ))}
-            </SegmentedTabsList>
-          </SegmentedTabs>
-        }
       >
         <DistributionBar
           loading={loading}
           segments={[
-            { label: 'Active', value: scopedPurchased.active, tone: 'success' },
-            { label: 'Expired', value: scopedPurchased.expired, tone: 'destructive' },
-            { label: 'Disabled', value: scopedPurchased.disabled, tone: 'neutral' },
+            { label: 'Active', value: allPurchased.active, tone: 'success' },
+            { label: 'Expired', value: allPurchased.expired, tone: 'destructive' },
+            { label: 'Disabled', value: allPurchased.disabled, tone: 'neutral' },
             ...(purchasedOther > 0
               ? [{ label: 'Other', value: purchasedOther, tone: 'info' }]
               : []),
@@ -140,77 +111,61 @@ export function PassOverview({ analytics, loading }) {
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-5">
         <StatCard
           label="Active passes"
-          value={formatNumber(scopedPurchased.active)}
+          value={formatNumber(allPurchased.active)}
           icon={TicketCheck}
           tone="success"
           loading={loading}
         />
         <StatCard
           label="Expired passes"
-          value={formatNumber(scopedPurchased.expired)}
+          value={formatNumber(allPurchased.expired)}
           icon={TicketX}
           tone="destructive"
           loading={loading}
         />
         <StatCard
-          label="Expired today"
-          value={formatNumber(scopedPurchased.expiredToday)}
+          label="Expiring today"
+          value={formatNumber(allPurchased.expiredToday)}
           icon={AlarmClock}
           tone="accent"
           loading={loading}
         />
         <StatCard
-          label="Expired this week"
-          value={formatNumber(scopedPurchased.expiredThisWeek)}
+          label="Expiring this week"
+          value={formatNumber(allPurchased.expiredThisWeek)}
           icon={CalendarClock}
           tone="info"
           loading={loading}
         />
         <StatCard
           label="Disabled passes"
-          value={formatNumber(scopedPurchased.disabled)}
+          value={formatNumber(allPurchased.disabled)}
           icon={Ban}
           tone="neutral"
           loading={loading}
         />
       </div>
 
-      <div className="grid gap-4 md:grid-cols-2">
-        <StatCard
-          label="Standard pass plans"
-          value={formatNumber(catalog.passes.total)}
-          icon={Ticket}
-          tone="primary"
-          hint={`${formatNumber(catalog.passes.active)} active · ${formatNumber(purchased.normal.total)} purchased`}
-          loading={loading}
-        />
-        <StatCard
-          label="Custom pass plans"
-          value={formatNumber(catalog.customPasses.total)}
-          icon={SlidersHorizontal}
-          tone="accent"
-          hint={`${formatNumber(catalog.customPasses.active)} active · ${formatNumber(purchased.custom.total)} purchased`}
-          loading={loading}
-        />
-      </div>
-
       <Card className="overflow-hidden">
-        <div className="flex flex-col gap-3 border-b border-border px-4 py-4 sm:flex-row sm:items-center sm:justify-between sm:px-6">
-          <div className="flex items-start gap-3">
-            <span className="mt-0.5 flex size-9 shrink-0 items-center justify-center rounded-lg bg-primary-soft text-primary">
-              <Layers className="size-4" aria-hidden="true" />
-            </span>
+        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border p-4 sm:p-5">
+          <div className="flex items-center gap-3">
+            <div
+              className={cn(
+                'flex size-10 shrink-0 items-center justify-center rounded-control border',
+                TONE_TILE.primary,
+              )}
+            >
+              <Layers className="size-5" aria-hidden="true" />
+            </div>
             <div>
-              <h3 className="font-display text-base font-semibold text-foreground">
-                Category-wise Pass Purchases
-              </h3>
+              <h3 className="font-display text-base font-semibold">Category-wise Pass Purchases</h3>
               <p className="text-xs text-muted-foreground">
                 Purchases and unique riders across standard and custom pass categories.
               </p>
             </div>
           </div>
 
-          <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
+          <div className="flex flex-wrap items-center gap-3">
             <SearchInput
               value={categorySearch}
               onChange={(event) => setCategorySearch(event.target.value)}
@@ -218,37 +173,23 @@ export function PassOverview({ analytics, loading }) {
               placeholder="Search category"
               className="w-full sm:w-52"
             />
-            <SegmentedTabs value={categoryTab} onValueChange={setCategoryTab}>
-              <SegmentedTabsList className="grid-cols-2">
-                {CATEGORY_TABS.map((tab) => {
-                  const count =
-                    tab.id === 'customPasses'
-                      ? categoryWise.customPasses.length
-                      : categoryWise.passes.length;
-                  return (
-                    <SegmentedTabsTrigger key={tab.id} value={tab.id} className="px-3 text-xs">
-                      {tab.label} ({count})
-                    </SegmentedTabsTrigger>
-                  );
-                })}
-              </SegmentedTabsList>
-            </SegmentedTabs>
           </div>
         </div>
 
-        <div className="scrollbar-thin max-h-96 overflow-y-auto">
+        <div className="max-h-96 overflow-y-auto">
           <DataTable
             columns={categoryColumns}
             data={filteredCategories}
+            rowKey="id"
             loading={loading}
             emptyState={
               <EmptyState
-                icon={Ticket}
-                title="No pass categories found"
+                icon={Layers}
+                title={categorySearch ? 'No matching categories' : 'No category purchases yet'}
                 description={
-                  categorySearch.trim()
-                    ? 'Try a different category name.'
-                    : 'No category breakdown available yet.'
+                  categorySearch
+                    ? 'Try a different search keyword.'
+                    : 'No pass purchases found in this category group.'
                 }
               />
             }
