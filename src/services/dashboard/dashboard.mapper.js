@@ -26,6 +26,31 @@ export function normalizeAnalytics(response) {
     inactive: num(g?.inactive_users),
   });
 
+  const normalizePassBucket = (bucket = {}) => ({
+    total: num(bucket?.total),
+    active: num(bucket?.active),
+    expired: num(bucket?.expired),
+    expiredToday: num(bucket?.expired_today),
+    expiredThisWeek: num(bucket?.expired_this_week),
+    disabled: num(bucket?.disabled),
+  });
+
+  const rawPass = raw.pass ?? {};
+  const rawPurchased = rawPass.purchased_passes ?? {};
+  const hasNestedPassShape = Boolean(
+    rawPass.passes || rawPass.custom_passes || rawPass.purchased_passes || rawPass.category_wise,
+  );
+  const purchasedAll = hasNestedPassShape
+    ? normalizePassBucket(rawPurchased.all)
+    : {
+        total: num(rawPass.total_passes),
+        active: num(rawPass.active_passes),
+        expired: num(rawPass.expired_passes),
+        expiredToday: num(rawPass.expiring_today),
+        expiredThisWeek: 0,
+        disabled: 0,
+      };
+
   return {
     users: {
       total: num(raw.user?.total_users),
@@ -57,10 +82,39 @@ export function normalizeAnalytics(response) {
       pass: num(raw.earnings?.pass_purchase),
     },
     passes: {
-      total: num(raw.pass?.total_passes),
-      active: num(raw.pass?.active_passes),
-      expired: num(raw.pass?.expired_passes),
-      expiringToday: num(raw.pass?.expiring_today),
+      catalog: {
+        passes: {
+          total: num(rawPass.passes?.total),
+          active: num(rawPass.passes?.active),
+        },
+        customPasses: {
+          total: num(rawPass.custom_passes?.total),
+          active: num(rawPass.custom_passes?.active),
+        },
+      },
+      purchased: {
+        all: purchasedAll,
+        normal: normalizePassBucket(rawPurchased.normal),
+        custom: normalizePassBucket(rawPurchased.custom),
+      },
+      categoryWise: {
+        passes: Array.isArray(rawPass.category_wise?.passes)
+          ? rawPass.category_wise.passes.map((item, index) => ({
+              id: `${item?.category ?? 'pass'}-${index}`,
+              category: item?.category || 'Uncategorized',
+              totalPurchases: num(item?.total_purchases),
+              totalUsers: num(item?.total_users),
+            }))
+          : [],
+        customPasses: Array.isArray(rawPass.category_wise?.custom_passes)
+          ? rawPass.category_wise.custom_passes.map((item, index) => ({
+              id: item?.custom_pass_type_id ?? `${item?.category ?? 'custom'}-${index}`,
+              category: item?.category || 'Uncategorized',
+              totalPurchases: num(item?.total_purchases),
+              totalUsers: num(item?.total_users),
+            }))
+          : [],
+      },
     },
   };
 }
