@@ -27,6 +27,7 @@ import {
 } from '@/components/ui/Select';
 import {
   BOOKING_STATS_CLIENT_FILTERS,
+  BOOKING_STATS_STATUS_OPTIONS,
   SCHEDULE_PAGE_SIZE,
 } from '@/config/scheduleMaster/scheduleMaster.config';
 import { BookingDateRangePicker } from '@/features/scheduleMaster/components/BookingDateRangePicker';
@@ -37,6 +38,7 @@ import { useScheduleBookingStats } from '@/hooks/scheduleMaster/useScheduleBooki
 function getAvailabilityVariant(status) {
   const upper = String(status || '').toUpperCase();
   if (upper === 'AVAILABLE') return 'success';
+  if (upper === 'COMPLETED' || upper === 'COMPLETE') return 'info';
   if (upper === 'FULL' || upper === 'LIMITED') return 'warning';
   if (upper === 'UNAVAILABLE' || upper === 'CANCELLED') return 'destructive';
   return 'neutral';
@@ -65,26 +67,36 @@ export default function ScheduleBookingsPage() {
   const pagination = data?.pagination ?? null;
 
   const availabilityOptions = useMemo(() => {
-    const unique = new Set(stats.map((item) => item.vehicleAvailabilityStatus).filter(Boolean));
-    return ['ALL', ...Array.from(unique)];
+    const baseValues = new Set(BOOKING_STATS_STATUS_OPTIONS.map((item) => item.value));
+    const extras = stats
+      .map((item) => item.vehicleAvailabilityStatus)
+      .filter((val) => val && val !== 'N/A' && !baseValues.has(String(val).toUpperCase()))
+      .map((val) => ({ value: val, label: val }));
+    return [...BOOKING_STATS_STATUS_OPTIONS, ...extras];
   }, [stats]);
 
   const filteredStats = useMemo(() => {
     if (!BOOKING_STATS_CLIENT_FILTERS) return stats;
     const term = deferredSearch.trim().toLowerCase();
     return stats.filter((item) => {
-      if (
-        availabilityFilter !== 'ALL' &&
-        item.vehicleAvailabilityStatus !== availabilityFilter
-      ) {
-        return false;
+      if (availabilityFilter !== 'ALL') {
+        const target = availabilityFilter.toUpperCase();
+        const itemAvailability = String(item.vehicleAvailabilityStatus || '').toUpperCase();
+        if (target === 'COMPLETED') {
+          if (!item.isCompleted && itemAvailability !== 'COMPLETED') return false;
+        } else if (target === 'AVAILABLE') {
+          if (item.isCompleted || itemAvailability !== 'AVAILABLE') return false;
+        } else if (itemAvailability !== target) {
+          return false;
+        }
       }
       if (!term) return true;
       return (
         String(item.date).toLowerCase().includes(term) ||
         String(item.dateLabel).toLowerCase().includes(term) ||
         String(item.dayLabel).toLowerCase().includes(term) ||
-        String(item.vehicleAvailabilityStatus).toLowerCase().includes(term)
+        String(item.vehicleAvailabilityStatus).toLowerCase().includes(term) ||
+        String(item.status).toLowerCase().includes(term)
       );
     });
   }, [availabilityFilter, deferredSearch, stats]);
@@ -113,6 +125,7 @@ export default function ScheduleBookingsPage() {
   };
 
   const handleCapacityEdit = (stat) => {
+    if (!stat || stat.isCompleted) return;
     setCapacityTarget(stat);
   };
 
@@ -162,11 +175,22 @@ export default function ScheduleBookingsPage() {
       key: 'vehicleAvailabilityStatus',
       header: 'Availability Status',
       className: 'whitespace-nowrap',
-      cell: (stat) => (
-        <Badge variant={getAvailabilityVariant(stat.vehicleAvailabilityStatus)}>
-          {stat.vehicleAvailabilityStatus || 'N/A'}
-        </Badge>
-      ),
+      cell: (stat) => {
+        const showSeparateStatus =
+          stat.status &&
+          String(stat.status).toUpperCase() !==
+            String(stat.vehicleAvailabilityStatus || '').toUpperCase();
+        return (
+          <div className="flex flex-wrap items-center gap-1.5">
+            <Badge variant={getAvailabilityVariant(stat.vehicleAvailabilityStatus)}>
+              {stat.vehicleAvailabilityStatus || 'N/A'}
+            </Badge>
+            {showSeparateStatus ? (
+              <Badge variant={getAvailabilityVariant(stat.status)}>{stat.status}</Badge>
+            ) : null}
+          </div>
+        );
+      },
     },
     {
       key: 'actions',
@@ -185,6 +209,12 @@ export default function ScheduleBookingsPage() {
             type="button"
             size="sm"
             variant="primary"
+            disabled={stat.isCompleted}
+            title={
+              stat.isCompleted
+                ? 'Capacity cannot be edited for completed schedules.'
+                : undefined
+            }
             onClick={() => handleCapacityEdit(stat)}
           >
             <Pencil />
@@ -301,8 +331,8 @@ export default function ScheduleBookingsPage() {
                     </SelectTrigger>
                     <SelectContent>
                       {availabilityOptions.map((option) => (
-                        <SelectItem key={option} value={option}>
-                          {option === 'ALL' ? 'All Availability' : option}
+                        <SelectItem key={option.value} value={option.value}>
+                          {option.label}
                         </SelectItem>
                       ))}
                     </SelectContent>
