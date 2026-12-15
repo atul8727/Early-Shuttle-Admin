@@ -7,6 +7,12 @@ export const BOOKING_DATE_QUERY_PARAMS = {
 
 export const BOOKING_STATS_CLIENT_FILTERS = true;
 
+export const BOOKING_STATS_STATUS_OPTIONS = [
+  { value: 'ALL', label: 'All Status' },
+  { value: 'AVAILABLE', label: 'Available' },
+  { value: 'COMPLETED', label: 'Completed' },
+];
+
 export const SCHEDULE_STATUS_OPTIONS = [
   { value: 'ALL', label: 'All Status' },
   { value: 'true', label: 'Active' },

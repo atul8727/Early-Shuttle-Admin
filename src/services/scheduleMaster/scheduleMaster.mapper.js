@@ -169,10 +169,17 @@ export function normalizePagination(raw) {
   };
 }
 
+function isCompletedStatus(value) {
+  const upper = String(value || '').trim().toUpperCase();
+  return upper === 'COMPLETED' || upper === 'COMPLETE';
+}
+
 export function normalizeBookingStat(raw = {}) {
   const date = raw.date ?? '';
   const totalSeatingCapacity = numberOrNull(raw.total_seating_capacity) ?? 0;
   const totalBookings = numberOrNull(raw.total_bookings) ?? 0;
+  const vehicleAvailabilityStatus = raw.vehicle_availability_status || 'N/A';
+  const status = raw.status || raw.trip_status || '';
 
   return {
     id: raw.id ?? `${raw.schedule_id ?? 'stat'}-${date}`,
@@ -183,7 +190,11 @@ export function normalizeBookingStat(raw = {}) {
     totalSeatingCapacity,
     totalBookings,
     availableSeats: Math.max(0, totalSeatingCapacity - totalBookings),
-    vehicleAvailabilityStatus: raw.vehicle_availability_status || 'N/A',
+    vehicleAvailabilityStatus,
+    status,
+    isCompleted:
+      isCompletedStatus(vehicleAvailabilityStatus) ||
+      isCompletedStatus(status),
     vehicleId: raw.vehicle_id ?? null,
     createdAt: raw.createdAt ?? raw.created_at ?? null,
     updatedAt: raw.updatedAt ?? raw.updated_at ?? null,
