@@ -19,6 +19,10 @@ export const API_ENDPOINTS = {
     todayRegisteredUsers: '/admin/dashboard/users/today-registered',
     exportTodayRegisteredUsers: '/admin/dashboard/users/today-registered/export',
     exportNonActiveUsers: '/admin/dashboard/users/non-active/export',
+    expiringTodayPasses: '/admin/dashboard/passes/expiring-today',
+    expiringThisWeekPasses: '/admin/dashboard/passes/expiring-this-week',
+    exportExpiringTodayPasses: '/admin/dashboard/passes/expiring-today/export',
+    exportExpiringThisWeekPasses: '/admin/dashboard/passes/expiring-this-week/export',
   },
   users: {
     list: '/admin/user',

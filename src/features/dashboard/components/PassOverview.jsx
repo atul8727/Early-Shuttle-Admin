@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import {
   AlarmClock,
   Ban,
@@ -19,13 +19,33 @@ import { formatNumber, formatPercent } from '@/lib/format';
 import { cn } from '@/lib/utils';
 import { DistributionBar } from './DistributionBar';
 import { HeroStat } from './HeroStat';
+import { PassListPanel } from './PassListPanel';
 
-export function PassOverview({ analytics, loading }) {
+export function PassOverview({ analytics, loading, activeTab }) {
   const { passes } = analytics;
   const { catalog, purchased, categoryWise } = passes;
   const allPurchased = purchased.all;
 
   const [categorySearch, setCategorySearch] = useState('');
+  const [listKind, setListKind] = useState(null);
+  const [prevTab, setPrevTab] = useState(activeTab);
+  const panelRef = useRef(null);
+
+  if (activeTab !== prevTab) {
+    setPrevTab(activeTab);
+    if (activeTab !== 'pass' && listKind !== null) {
+      setListKind(null);
+    }
+  }
+
+  useEffect(() => {
+    if (!listKind) return;
+    panelRef.current?.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+  }, [listKind]);
+
+  const toggleKind = (kind) => {
+    setListKind((current) => (current === kind ? null : kind));
+  };
 
   const totalPlans = catalog.passes.total + catalog.customPasses.total;
   const activePlans = catalog.passes.active + catalog.customPasses.active;
@@ -123,20 +143,48 @@ export function PassOverview({ analytics, loading }) {
           tone="destructive"
           loading={loading}
         />
-        <StatCard
-          label="Expiring today"
-          value={formatNumber(allPurchased.expiredToday)}
-          icon={AlarmClock}
-          tone="accent"
-          loading={loading}
-        />
-        <StatCard
-          label="Expiring this week"
-          value={formatNumber(allPurchased.expiredThisWeek)}
-          icon={CalendarClock}
-          tone="info"
-          loading={loading}
-        />
+        <button
+          type="button"
+          onClick={() => toggleKind('expiring-today')}
+          aria-pressed={listKind === 'expiring-today'}
+          className="block w-full rounded-card text-left focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+        >
+          <StatCard
+            label="Expiring today"
+            value={formatNumber(allPurchased.expiredToday)}
+            icon={AlarmClock}
+            tone="accent"
+            hint="View list"
+            loading={loading}
+            className={cn(
+              'h-full transition-colors',
+              listKind === 'expiring-today'
+                ? 'border-primary bg-primary-soft/20 ring-2 ring-primary/25'
+                : 'hover:border-primary/60',
+            )}
+          />
+        </button>
+        <button
+          type="button"
+          onClick={() => toggleKind('expiring-this-week')}
+          aria-pressed={listKind === 'expiring-this-week'}
+          className="block w-full rounded-card text-left focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+        >
+          <StatCard
+            label="Expiring this week"
+            value={formatNumber(allPurchased.expiredThisWeek)}
+            icon={CalendarClock}
+            tone="info"
+            hint="View list"
+            loading={loading}
+            className={cn(
+              'h-full transition-colors',
+              listKind === 'expiring-this-week'
+                ? 'border-primary bg-primary-soft/20 ring-2 ring-primary/25'
+                : 'hover:border-primary/60',
+            )}
+          />
+        </button>
         <StatCard
           label="Disabled passes"
           value={formatNumber(allPurchased.disabled)}
@@ -145,6 +193,12 @@ export function PassOverview({ analytics, loading }) {
           loading={loading}
         />
       </div>
+
+      {listKind ? (
+        <div ref={panelRef}>
+          <PassListPanel kind={listKind} onClose={() => setListKind(null)} />
+        </div>
+      ) : null}
 
       <Card className="overflow-hidden">
         <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border p-4 sm:p-5">
