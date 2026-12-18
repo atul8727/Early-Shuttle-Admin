@@ -22,6 +22,31 @@ function exportDashboardUsers(endpoint, { search = '' } = {}, options = {}) {
   });
 }
 
+function fetchDashboardPasses(
+  endpoint,
+  { page = 1, limit = 10, type = 'all' } = {},
+  { signal } = {},
+) {
+  return apiClient.get(endpoint, {
+    query: {
+      page,
+      limit,
+      type: type || 'all',
+    },
+    signal,
+  });
+}
+
+function exportDashboardPasses(endpoint, { type = 'all' } = {}, options = {}) {
+  return apiClient.get(endpoint, {
+    ...options,
+    query: {
+      type: type || 'all',
+    },
+    responseType: 'blob',
+  });
+}
+
 export const dashboardService = {
   /** GET /admin/dashboard/analytics */
   getAnalytics: ({ signal } = {}) => apiClient.get(API_ENDPOINTS.dashboard.analytics, { signal }),
@@ -45,4 +70,20 @@ export const dashboardService = {
   /** GET /admin/dashboard/users/non-active/export */
   exportNonActiveUsers: (params, options) =>
     exportDashboardUsers(API_ENDPOINTS.dashboard.exportNonActiveUsers, params, options),
+
+  /** GET /admin/dashboard/passes/expiring-today */
+  getExpiringTodayPasses: (query, options) =>
+    fetchDashboardPasses(API_ENDPOINTS.dashboard.expiringTodayPasses, query, options),
+
+  /** GET /admin/dashboard/passes/expiring-this-week */
+  getExpiringThisWeekPasses: (query, options) =>
+    fetchDashboardPasses(API_ENDPOINTS.dashboard.expiringThisWeekPasses, query, options),
+
+  /** GET /admin/dashboard/passes/expiring-today/export */
+  exportExpiringTodayPasses: (params, options) =>
+    exportDashboardPasses(API_ENDPOINTS.dashboard.exportExpiringTodayPasses, params, options),
+
+  /** GET /admin/dashboard/passes/expiring-this-week/export */
+  exportExpiringThisWeekPasses: (params, options) =>
+    exportDashboardPasses(API_ENDPOINTS.dashboard.exportExpiringThisWeekPasses, params, options),
 };

@@ -122,6 +122,25 @@ export function normalizeAnalytics(response) {
 /** All zeros. Shown behind the loading skeleton before the first response arrives. */
 export const EMPTY_ANALYTICS = normalizeAnalytics({ user: {}, booking: {} });
 
+function normalizeDashboardPagination(rawPagination = {}) {
+  const page = Math.max(1, Number(rawPagination?.page) || 1);
+  const limit = Math.max(1, Number(rawPagination?.limit) || 10);
+  const total = Math.max(0, Number(rawPagination?.total) || 0);
+  const totalPages =
+    rawPagination?.total_pages !== undefined && rawPagination?.total_pages !== null
+      ? Math.max(0, Number(rawPagination.total_pages) || 0)
+      : total > 0
+        ? Math.ceil(total / limit)
+        : 0;
+
+  return {
+    page,
+    limit,
+    total,
+    total_pages: totalPages,
+  };
+}
+
 /**
  * Normalizes GET /admin/dashboard/users/active and /non-active responses.
  * Supports both raw { users, pagination } and { data: { users, pagination } } wrapper.
@@ -134,17 +153,6 @@ export function normalizeUserList(response) {
       : (response?.data ?? response ?? {});
 
   const rawUsers = Array.isArray(raw.users) ? raw.users : [];
-  const rawPagination = raw.pagination ?? {};
-
-  const page = Math.max(1, Number(rawPagination.page) || 1);
-  const limit = Math.max(1, Number(rawPagination.limit) || 10);
-  const total = Math.max(0, Number(rawPagination.total) || 0);
-  const totalPages =
-    rawPagination.total_pages !== undefined && rawPagination.total_pages !== null
-      ? Math.max(0, Number(rawPagination.total_pages) || 0)
-      : total > 0
-        ? Math.ceil(total / limit)
-        : 0;
 
   return {
     users: rawUsers.map((item) => ({
@@ -156,11 +164,46 @@ export function normalizeUserList(response) {
       lastRideAt: item?.last_ride_at ?? null,
       totalRides: num(item?.total_rides),
     })),
-    pagination: {
-      page,
-      limit,
-      total,
-      total_pages: totalPages,
-    },
+    pagination: normalizeDashboardPagination(raw.pagination),
+  };
+}
+
+/**
+ * Normalizes GET /admin/dashboard/passes/expiring-today and /expiring-this-week responses.
+ * Supports both raw { passes, pagination } and { data: { passes, pagination } } wrapper.
+ */
+export function normalizeExpiringPassList(response) {
+  const raw = Array.isArray(response?.passes)
+    ? response
+    : Array.isArray(response?.data?.passes)
+      ? response.data
+      : (response?.data ?? response ?? {});
+
+  const rawPasses = Array.isArray(raw.passes) ? raw.passes : [];
+
+  return {
+    passes: rawPasses.map((item) => ({
+      id: item?.user_pass_id ?? item?.id ?? '',
+      userPassId: item?.user_pass_id ?? item?.id ?? '',
+      userPassNumber: item?.user_pass_number ?? '',
+      userId: item?.user_id ?? '',
+      name: item?.name ?? '',
+      phoneNumber: item?.phone_number ?? '',
+      email: item?.email ?? null,
+      passId: item?.pass_id ?? '',
+      passName: item?.pass_name ?? '',
+      duration: item?.duration ?? '',
+      isCustom: Boolean(item?.is_custom),
+      customPassTypeName: item?.custom_pass_type_name ?? null,
+      purchasedAt: item?.purchased_at ?? null,
+      validFrom: item?.valid_from ?? null,
+      validUntil: item?.valid_until ?? null,
+      totalRides: num(item?.total_rides),
+      ridesUsed: num(item?.rides_used),
+      ridesRemaining: num(item?.rides_remaining),
+      amountPaid: num(item?.amount_paid),
+      status: item?.status ?? '',
+    })),
+    pagination: normalizeDashboardPagination(raw.pagination),
   };
 }
