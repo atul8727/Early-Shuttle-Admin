@@ -25,7 +25,7 @@ export const env = {
   apiBaseUrl: toDevProxyUrl(resolvedUrl),
   apiWithCredentials: (import.meta.env.VITE_API_WITH_CREDENTIALS ?? 'true') === 'true',
   apiTimeoutMs: Number(import.meta.env.VITE_API_TIMEOUT_MS) || 30000,
-  authStorage: import.meta.env.VITE_AUTH_STORAGE === 'local' ? 'local' : 'session',
+  authStorage: import.meta.env.VITE_AUTH_STORAGE === 'session' ? 'session' : 'local',
   isDev: import.meta.env.DEV,
 };
 

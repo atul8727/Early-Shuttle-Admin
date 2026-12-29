@@ -7,9 +7,9 @@ const area = () => (env.authStorage === 'local' ? window.localStorage : window.s
 
 function readStored() {
   try {
-    return area().getItem(STORAGE_KEYS.accessToken);
+    return { ok: true, value: area().getItem(STORAGE_KEYS.accessToken) };
   } catch {
-    return null;
+    return { ok: false, value: null };
   }
 }
 
@@ -35,7 +35,11 @@ function decodePayload(token) {
 
 export const tokenService = {
   get() {
-    if (!memoryToken) memoryToken = readStored();
+    const stored = readStored();
+    if (stored.ok) {
+      memoryToken = stored.value;
+      return stored.value;
+    }
     return memoryToken;
   },
 

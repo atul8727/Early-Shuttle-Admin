@@ -143,7 +143,7 @@ export const createRouteSchema = z
       (minutes) => Math.round(minutes * 60) >= 5,
       'Estimated duration must be at least 5 seconds.',
     ),
-    description: z.string().trim().min(1, 'Via is required'),
+    description: z.string().trim().optional(),
     organization_id: z.string().trim().optional(),
     start_route: selectedStopSchema,
     end_route: selectedStopSchema,
@@ -189,9 +189,13 @@ export function buildCreateRoutePayload(values) {
     route_code: Number(values.route_code),
     route_type: values.route_type,
     estimated_duration: Math.round(Number(values.estimated_duration_minutes) * 60),
-    description: (values.description ?? '').trim(),
     stop_ids: getRouteStopIds(values),
   };
+
+  const description = (values.description ?? '').trim();
+  if (description) {
+    payload.description = description;
+  }
 
   if (values.distance !== undefined && values.distance !== null && values.distance !== '') {
     payload.distance = Number(values.distance);
@@ -204,16 +208,10 @@ export function buildCreateRoutePayload(values) {
   return payload;
 }
 
-export function buildEditRoutePayload(values, initialStopIds = []) {
+export function buildEditRoutePayload(values, initialDescription = '') {
   const payload = buildCreateRoutePayload(values);
-  const nextStopIds = payload.stop_ids ?? [];
-  const stopsChanged =
-    nextStopIds.length !== initialStopIds.length ||
-    nextStopIds.some((id, index) => id !== initialStopIds[index]);
-
-  if (!stopsChanged) {
-    delete payload.stop_ids;
+  if (payload.description === undefined && String(initialDescription ?? '').trim()) {
+    payload.description = '';
   }
-
   return payload;
 }

@@ -253,7 +253,7 @@ export function RouteForm({ mode = 'create', route, metadata, onSubmit, submitti
 
   const handleFormSubmit = (values) => {
     const payload = editing
-      ? buildEditRoutePayload(values, initialStopIds)
+      ? buildEditRoutePayload(values, route?.description)
       : buildCreateRoutePayload(values);
     onSubmit(payload);
   };
@@ -368,8 +368,7 @@ export function RouteForm({ mode = 'create', route, metadata, onSubmit, submitti
           </div>
 
           <FormField
-            label="Via"
-            required
+            label="Via / Description"
             hint="Main places this route passes through, e.g. Sector 62, Sector 18, City Centre"
             error={errors.description?.message}
           >

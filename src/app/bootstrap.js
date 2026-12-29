@@ -1,6 +1,8 @@
 import { toast } from 'sonner';
+import { env } from '@/config/app/env.config';
+import { STORAGE_KEYS } from '@/config/app/storageKeys';
 import { store } from '@/store/index';
-import { fetchProfile, sessionExpired } from '@/store/auth/authSlice';
+import { fetchProfile, loggedOut, sessionExpired } from '@/store/auth/authSlice';
 import { setForbiddenHandler, setUnauthorizedHandler } from '@/services/api/apiClient';
 import { API_ENDPOINTS } from '@/services/api/apiEndpoints';
 import { tokenService } from '@/services/api/tokenService';
@@ -29,6 +31,27 @@ function handleWindowFocus() {
   if (store.getState().auth.status !== 'authenticated') return;
   if (Date.now() - lastProfileSyncAt < FOCUS_REFRESH_INTERVAL_MS) return;
   refreshPermissionsInBackground();
+}
+
+function handleStorageSync(event) {
+  if (env.authStorage !== 'local') return;
+  if (event.storageArea !== window.localStorage) return;
+  if (event.key !== null && event.key !== STORAGE_KEYS.accessToken) return;
+
+  const { status } = store.getState().auth;
+  const token = tokenService.get();
+
+  if (!token || tokenService.isExpired(token)) {
+    if (status !== 'unauthenticated') {
+      store.dispatch(loggedOut());
+    }
+    return;
+  }
+
+  if (status === 'unauthenticated') {
+    lastProfileSyncAt = Date.now();
+    store.dispatch(fetchProfile());
+  }
 }
 
 function handleForbidden(_error, path) {
@@ -61,6 +84,7 @@ export function bootstrapApp() {
 
   if (!listenersBound && typeof window !== 'undefined') {
     window.addEventListener('focus', handleWindowFocus);
+    window.addEventListener('storage', handleStorageSync);
     listenersBound = true;
   }
 
