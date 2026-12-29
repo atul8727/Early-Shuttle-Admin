@@ -17,8 +17,24 @@ import { ROUTE_PAGE_SIZE, ROUTE_STATUS_OPTIONS } from '@/config/routeManagement/
 import { useRouteManagement } from '@/hooks/routeManagement/useRouteManagement';
 import { ROUTES } from '@/routes/routeConfig';
 import { getErrorMessage } from '@/services/api/apiError';
+import { normalizeRouteDetail } from '@/services/routeManagement/routeManagement.mapper';
 import { routeManagementService } from '@/services/routeManagement/routeManagement.service';
 import { downloadBlob } from '@/utils/downloadBlob';
+import { buildRouteStatusUpdatePayload } from '@/utils/routeManagement/routeManagement.schemas';
+
+function formatToggleError(error) {
+  const baseMessage = getErrorMessage(error);
+  const details = error?.details;
+  if (Array.isArray(details) && details.length > 0) {
+    const first = details[0];
+    const detailText =
+      typeof first === 'string' ? first : first?.message || first?.msg || '';
+    if (detailText && detailText !== baseMessage) {
+      return `${baseMessage}: ${detailText}`;
+    }
+  }
+  return baseMessage;
+}
 
 export function RoutesTab() {
   const [page, setPage] = useState(1);
@@ -58,14 +74,17 @@ export function RoutesTab() {
     const nextActive = !statusTarget.isActive;
     setBusyId(statusTarget.id);
     try {
-      await routeManagementService.update(statusTarget.id, { is_active: nextActive });
+      const detailResponse = await routeManagementService.get(statusTarget.id);
+      const detail = normalizeRouteDetail(detailResponse);
+      const payload = buildRouteStatusUpdatePayload(detail, nextActive);
+      await routeManagementService.update(statusTarget.id, payload);
       toast.success(
         `${statusTarget.name || 'Route'} is now ${nextActive ? 'active' : 'inactive'}.`,
       );
       setStatusTarget(null);
       refresh();
     } catch (toggleError) {
-      toast.error(getErrorMessage(toggleError));
+      toast.error(formatToggleError(toggleError));
     } finally {
       setBusyId(null);
     }
