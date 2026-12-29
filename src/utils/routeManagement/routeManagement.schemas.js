@@ -215,3 +215,34 @@ export function buildEditRoutePayload(values, initialDescription = '') {
   }
   return payload;
 }
+
+export function buildRouteStatusUpdatePayload(detail = {}, isActive) {
+  const stopIds = (detail.stops ?? []).map((stop) => stop?.id).filter(Boolean);
+  const payload = {
+    is_active: Boolean(isActive),
+  };
+
+  if (detail.routeCode !== null && detail.routeCode !== undefined && detail.routeCode !== '') {
+    payload.route_code = Number(detail.routeCode);
+  }
+  if (detail.routeType && detail.routeType !== 'N/A') {
+    payload.route_type = detail.routeType;
+  }
+  if (detail.estimatedDuration !== null && detail.estimatedDuration !== undefined) {
+    payload.estimated_duration = Number(detail.estimatedDuration);
+  }
+  if (detail.distance !== null && detail.distance !== undefined && Number(detail.distance) > 0) {
+    payload.distance = Number(detail.distance);
+  }
+  if (typeof detail.description === 'string' && detail.description.trim()) {
+    payload.description = detail.description.trim();
+  }
+  if (detail.routeType === 'B2B' && detail.organizationId) {
+    payload.organization_id = String(detail.organizationId).trim();
+  }
+  if (stopIds.length > 0) {
+    payload.stop_ids = stopIds;
+  }
+
+  return payload;
+}
